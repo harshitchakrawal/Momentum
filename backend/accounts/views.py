@@ -46,7 +46,7 @@ class RegisterView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         access, refresh = issue_tokens_for_user(user)
-        return set_auth_cookies(Response({"message": "Registered sucessfully"}, status=201), access, refresh)
+        return set_auth_cookies(Response({"message": "Registered successfully"}, status=201), access, refresh)
 
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -58,7 +58,7 @@ class LoginView(APIView):
             return Response({"error": str(e)}, status=401)
 
         access, refresh = issue_tokens_for_user(user)
-        return set_auth_cookies(Response({"message": "Login sucessfully"}, status=200), access, refresh)
+        return set_auth_cookies(Response({"message": "Login successfully"}, status=200), access, refresh)
 
 class MeView(APIView):
     def get(self, request):
@@ -67,7 +67,7 @@ class MeView(APIView):
 
 class LogoutView(APIView):
     def post(self, request):
-        response = Response({"message": "Logout Sucessfully"}, status=200)
+        response = Response({"message": "Logout successfully"}, status=200)
         response.delete_cookie('access_token')
         response.delete_cookie('refresh_token')
         return response
@@ -131,7 +131,7 @@ class SendOTPView(APIView):
             except TooManyAttemptsError:
                 return Response({"message": "Too many codes requested. Try again later."}, status=429)
 
-            return Response({"message":"OTP is send Sucessfully"}, status=200)
+            return Response({"message":"OTP is sent successfully"}, status=200)
         else:
             return Response({"message":"Wrong Email Format"}, status=400)    
 
@@ -223,4 +223,4 @@ class GithubDisconnectView(APIView):
 
     def post(self, request):
         unlink_github_account(request.user)
-        return Response({"message":"GithubDisconnected Sucessfully"}, status=200)
+        return Response({"message":"GitHub disconnected successfully"}, status=200)
