@@ -122,7 +122,7 @@ class RefreshView(APIView):
 class SendOTPView(APIView):
     permission_classes = [permissions.AllowAny]
 
-    def post(self,request):
+    def post(self, request):
         serializer = SendOTPSerializer(data=request.data)
         if serializer.is_valid():
             email = serializer.validated_data["email"]
@@ -131,9 +131,9 @@ class SendOTPView(APIView):
             except TooManyAttemptsError:
                 return Response({"message": "Too many codes requested. Try again later."}, status=429)
 
-            return Response({"message":"OTP is sent successfully"}, status=200)
+            return Response({"message": "OTP is sent successfully"}, status=200)
         else:
-            return Response({"message":"Wrong Email Format"}, status=400)    
+            return Response({"message": "Wrong Email Format"}, status=400)
 
 class VerifyOTPView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -150,26 +150,26 @@ class VerifyOTPView(APIView):
                 if user is None:
                     verified_key = f"email_verified:{email}"
                     redis_client.setex(verified_key, 600, "true")
-                    return Response({"message":"OTP Verified", "user_exists":False}, status=200)
+                    return Response({"message": "OTP Verified", "user_exists": False}, status=200)
                 else:
                     access, refresh = issue_tokens_for_user(user)
-                    return set_auth_cookies(Response({ "message":"OTP Verified","user_exists":True}, status=200), access, refresh)
-            else:    
-                return Response({"message":"Wrong OTP"}, status=400)
+                    return set_auth_cookies(Response({"message": "OTP Verified", "user_exists": True}, status=200), access, refresh)
+            else:
+                return Response({"message": "Wrong OTP"}, status=400)
         else:
-            return Response({"message":"Invalid Email or OTP"}, status=400)
+            return Response({"message": "Invalid Email or OTP"}, status=400)
 
 class CreateUsernameView(APIView):
     permission_classes = [permissions.AllowAny]
+
     def post(self, request):
-        
         serializers = CreateUserSerializers(data=request.data)
         if serializers.is_valid():
             username = serializers.validated_data["username"]
             email = serializers.validated_data["email"]
             user = createusername(email, username)
             if user is False:
-                return Response({"message":"Verification Expired or Username is taken."}, status=409)
+                return Response({"message": "Verification Expired or Username is taken."}, status=409)
             else:
                 access, refresh = issue_tokens_for_user(user)
                 return set_auth_cookies(Response({"message": "Account created"}, status=201), access, refresh)
@@ -223,4 +223,4 @@ class GithubDisconnectView(APIView):
 
     def post(self, request):
         unlink_github_account(request.user)
-        return Response({"message":"GitHub disconnected successfully"}, status=200)
+        return Response({"message": "GitHub disconnected successfully"}, status=200)
