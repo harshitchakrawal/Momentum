@@ -58,7 +58,7 @@ class LoginView(APIView):
             return Response({"error": str(e)}, status=401)
 
         access, refresh = issue_tokens_for_user(user)
-        return set_auth_cookies(Response({"message": "Login successfully"}, status=200), access, refresh)
+        return set_auth_cookies(Response({"message": "Logged in successfully"}, status=200), access, refresh)
 
 class MeView(APIView):
     def get(self, request):
@@ -67,7 +67,7 @@ class MeView(APIView):
 
 class LogoutView(APIView):
     def post(self, request):
-        response = Response({"message": "Logout successfully"}, status=200)
+        response = Response({"message": "Logged out successfully"}, status=200)
         response.delete_cookie('access_token')
         response.delete_cookie('refresh_token')
         return response
@@ -93,6 +93,8 @@ class GithubCallbackView(APIView):
         from integrations.tasks import sync_github_for_user
 
         code = request.GET.get('code')
+        if not code:
+            return Response({"error": "Missing authorization code"}, status=400)
 
         try:
             user = github_oauth_authenticate(code)
@@ -102,7 +104,7 @@ class GithubCallbackView(APIView):
         sync_github_for_user.delay(user.id)
 
         access, refresh = issue_tokens_for_user(user)
-        response = redirect("http://localhost:3000/dashboard")
+        response = redirect(FRONTEND_DASHBOARD)
         return set_auth_cookies(response, access, refresh)
 
 
@@ -163,10 +165,10 @@ class CreateUsernameView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        serializers = CreateUserSerializers(data=request.data)
-        if serializers.is_valid():
-            username = serializers.validated_data["username"]
-            email = serializers.validated_data["email"]
+        serializer = CreateUserSerializers(data=request.data)
+        if serializer.is_valid():
+            username = serializer.validated_data["username"]
+            email = serializer.validated_data["email"]
             user = createusername(email, username)
             if user is False:
                 return Response({"message": "Verification Expired or Username is taken."}, status=409)
@@ -174,7 +176,7 @@ class CreateUsernameView(APIView):
                 access, refresh = issue_tokens_for_user(user)
                 return set_auth_cookies(Response({"message": "Account created"}, status=201), access, refresh)
         else:
-            return Response(serializers.errors, status=400)
+            return Response(serializer.errors, status=400)
 
 
 class GithubConnectView(APIView):
@@ -182,7 +184,7 @@ class GithubConnectView(APIView):
 
     def get(self, request):
         state = create_oauth_state(request.user.id, "github")
-        github_authorise_url = (
+        github_authorize_url = (
             "https://github.com/login/oauth/authorize"
             f"?client_id={settings.GITHUB_CLIENT_ID}"
             "&redirect_uri=http://localhost:8000/api/auth/github/connect/callback/"
@@ -190,7 +192,7 @@ class GithubConnectView(APIView):
             f"&state={state}"
             "&allow_signup=false"
         )
-        return redirect(github_authorise_url)
+        return redirect(github_authorize_url)
 
 
 class GithubConnectCallbackView(APIView):
