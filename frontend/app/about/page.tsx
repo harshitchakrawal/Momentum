@@ -66,7 +66,7 @@ export default function AboutPage() {
           </div>
           <div className="space-y-5 text-[15px] leading-relaxed text-ink-3">
             <p>
-              Most developers don't have a clear picture of how they spend their time — not because they're not working, but because the data is scattered across a dozen tools that don't talk to each other.
+              Most developers don&apos;t have a clear picture of how they spend their time — not because they&apos;re not working, but because the data is scattered across a dozen tools that don&apos;t talk to each other.
             </p>
             <p>
               Momentum pulls it all into one place. Not to judge you, not to gamify you — just to give you the clarity you need to understand your own patterns and keep moving.
