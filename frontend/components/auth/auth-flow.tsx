@@ -10,7 +10,6 @@ import {
   type OtpInputHandle,
   type OtpStatus,
 } from '@/components/ui/otp-input'
-import { Timer } from 'lucide-react'
 
 const GITHUB_LOGIN_URL = `${API_BASE_URL}/api/auth/github/`
 
