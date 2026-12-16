@@ -2,10 +2,8 @@ import Nav from '@/components/nav'
 import Hero from '@/components/hero'
 import Features from '@/components/features'
 import AiInsights from '@/components/ai-insights'
-import { StaggerTestimonials } from '@/components/ui/stagger-testimonials'
 import CtaSection from '@/components/cta-section'
 import Footer from '@/components/footer'
-import { ProductHighlight } from '@/components/product-highlight'
 
 export default function Home() {
   return (
