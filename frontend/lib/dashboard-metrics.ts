@@ -40,6 +40,24 @@ export function countByDay(commits: CommitLike[]): Map<string, number> {
   return counts
 }
 
+export interface ContributionDay {
+  date: string
+  count: number
+}
+
+export interface Contributions {
+  total: number
+  days: ContributionDay[]
+}
+
+export function contributionsByDay(days: ContributionDay[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const day of days) {
+    if (day.count > 0) counts.set(day.date, day.count)
+  }
+  return counts
+}
+
 export interface HeatmapCell {
   key: string
   date: Date
@@ -49,10 +67,9 @@ export interface HeatmapCell {
 }
 
 export function buildHeatmap(
-  commits: CommitLike[],
+  byDay: Map<string, number>,
   weeks = 12,
 ): { columns: HeatmapCell[][]; byDay: Map<string, number> } {
-  const byDay = countByDay(commits)
   const today = startOfDay(new Date())
 
   // Saturday of the current week, then back up to the Sunday `weeks` ago.

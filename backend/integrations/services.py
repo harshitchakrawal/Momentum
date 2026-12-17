@@ -158,6 +158,54 @@ def sync_github_commits(github_token, user):
                         "html_url": commit_data["html_url"],
                     }
                 )
+
+CONTRIBUTIONS_QUERY = """
+query {
+  viewer {
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def fetch_github_contributions(github_token):
+    try:
+        response = requests.post(
+            "https://api.github.com/graphql",
+            headers={"Authorization": f"Bearer {github_token}"},
+            json={"query": CONTRIBUTIONS_QUERY},
+            timeout=EXTERNAL_TIMEOUT,
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except requests.exceptions.RequestException as e:
+        logger.warning("GitHub contributions fetch failed: %s", e)
+        raise GithubApiError("Could not reach GitHub. Try reconnecting your account.")
+
+    if payload.get("errors"):
+        logger.warning("GitHub contributions query errors: %s", payload["errors"])
+        raise GithubApiError("GitHub rejected the contributions query.")
+
+    calendar = payload["data"]["viewer"]["contributionsCollection"]["contributionCalendar"]
+    days = [
+        {"date": day["date"], "count": day["contributionCount"]}
+        for week in calendar["weeks"]
+        for day in week["contributionDays"]
+    ]
+
+    return {"total": calendar["totalContributions"], "days": days}
+
+
 def fetch_wakatime_stats(wakatime_token):
     try:
         response = requests.get("https://wakatime.com/api/v1/users/current/stats/last_7_days",

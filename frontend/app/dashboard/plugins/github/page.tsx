@@ -6,6 +6,8 @@ import { API_BASE_URL, fetcher } from '@/lib/api'
 import { useDashboardUser } from '../../layout'
 import {
   countByDay,
+  contributionsByDay,
+  type Contributions,
   streaks,
   periodComparison,
   activeRepoCount,
@@ -53,6 +55,10 @@ export default function GithubPluginPage() {
     connected ? '/github/commits/' : null,
     fetcher,
   )
+  const { data: contributions, isLoading: contributionsLoading } = useSWR<Contributions>(
+    connected ? '/github/contributions/' : null,
+    fetcher,
+  )
 
   const repos = useMemo(
     () => (Array.isArray(reposData) ? reposData : []),
@@ -64,13 +70,17 @@ export default function GithubPluginPage() {
   )
 
   const metrics = useMemo(() => {
-    const byDay = countByDay(commits)
+    const byDay = contributions?.days
+      ? contributionsByDay(contributions.days)
+      : countByDay(commits)
     return {
+      byDay,
+      total: contributions?.total,
       ...streaks(byDay),
       week: periodComparison(byDay, 7),
       active: activeRepoCount(repos, 30),
     }
-  }, [commits, repos])
+  }, [commits, contributions, repos])
 
   const sortedCommits = useMemo(
     () =>
@@ -90,7 +100,7 @@ export default function GithubPluginPage() {
     [repos],
   )
 
-  const loading = reposLoading || commitsLoading
+  const loading = reposLoading || commitsLoading || contributionsLoading
 
   return (
     <>
@@ -120,7 +130,7 @@ export default function GithubPluginPage() {
             ) : (
               <>
                 <StatTile
-                  label="Commits this week"
+                  label="Contributions this week"
                   value={metrics.week.current}
                   delta={{ value: metrics.week.delta, period: 'last week' }}
                 />
@@ -148,7 +158,7 @@ export default function GithubPluginPage() {
             {loading ? (
               <HeatmapSkeleton />
             ) : (
-              <ContributionHeatmap commits={commits} />
+              <ContributionHeatmap byDay={metrics.byDay} total={metrics.total} />
             )}
           </div>
 
