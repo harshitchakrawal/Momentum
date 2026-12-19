@@ -20,6 +20,8 @@ from .services import (
     fetch_wakatime_stats,
     fetch_wakatime_todaygraph,
     unlink_wakatime_account,
+    fetch_github_contributions,
+    GithubApiError,
 )
 
 # 502 rather than 401: the caller's session is fine, the upstream provider is
@@ -45,6 +47,20 @@ class GithubCommitViews(APIView):
         commit = Commit.objects.filter(repo__user=request.user)
         serializer = CommitSerializer(commit, many=True)
         return Response(serializer.data)
+
+
+class GithubContributionsView(APIView):
+    def get(self, request):
+        if not request.user.github_token:
+            return Response({"error": "GitHub not connected"}, status=400)
+
+        try:
+            contributions = fetch_github_contributions(request.user.github_token)
+        except GithubApiError as e:
+            return Response({"error": str(e)}, status=UPSTREAM_FAILED)
+
+        return Response(contributions)
+
 
 class WakatimeConnectView(APIView):
     def get(self, request):

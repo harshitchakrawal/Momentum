@@ -7,6 +7,8 @@ import { API_BASE_URL, fetcher, startOAuthConnect } from '@/lib/api'
 import { useDashboardUser } from './layout'
 import {
   countByDay,
+  contributionsByDay,
+  type Contributions,
   streaks,
   periodComparison,
   activeRepoCount,
@@ -59,6 +61,10 @@ export default function Dashboard() {
     user?.github_connected ? '/github/commits/' : null,
     fetcher,
   )
+  const { data: contributions, isLoading: contributionsLoading } = useSWR<Contributions>(
+    user?.github_connected ? '/github/contributions/' : null,
+    fetcher,
+  )
 
   // Passing null as the key tells SWR not to fetch at all — no point asking for
   // stats the user has no token for.
@@ -86,14 +92,17 @@ export default function Dashboard() {
   const commits = useMemo(() => (Array.isArray(commitsData) ? commitsData : []), [commitsData])
 
   const metrics = useMemo(() => {
-    const byDay = countByDay(commits)
+    const byDay = contributions?.days
+      ? contributionsByDay(contributions.days)
+      : countByDay(commits)
     return {
       byDay,
+      total: contributions?.total,
       ...streaks(byDay),
       week: periodComparison(byDay, 7),
       active: activeRepoCount(repos, 30),
     }
-  }, [commits, repos])
+  }, [commits, contributions, repos])
 
   const recentRepos = useMemo(
     () =>
@@ -106,7 +115,7 @@ export default function Dashboard() {
     [repos],
   )
 
-  const loading = reposLoading || commitsLoading
+  const loading = reposLoading || commitsLoading || contributionsLoading
 
   if (!githubConnected) {
     return (
@@ -206,7 +215,7 @@ export default function Dashboard() {
               </>
             )}
             <StatTile
-              label="Commits this week"
+              label="Contributions this week"
               value={metrics.week.current}
               delta={{ value: metrics.week.delta, period: 'last week' }}
             />
@@ -222,7 +231,7 @@ export default function Dashboard() {
 
       {/* Trend --------------------------------------------------------- */}
       <div className="mt-4">
-        {loading ? <HeatmapSkeleton /> : <ContributionHeatmap commits={commits} />}
+        {loading ? <HeatmapSkeleton /> : <ContributionHeatmap byDay={metrics.byDay} total={metrics.total} />}
       </div>
 
       {/* Time tracked -------------------------------------------------- */}
