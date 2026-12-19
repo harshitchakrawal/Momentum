@@ -1,4 +1,3 @@
-
 export interface CommitLike {
   sha: string
   author_date: string
@@ -26,7 +25,9 @@ export function startOfDay(date: Date): Date {
 }
 
 function addDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * DAY_MS)
+  const d = new Date(date)
+  d.setDate(d.getDate() + days)
+  return d
 }
 
 export function countByDay(commits: CommitLike[]): Map<string, number> {
