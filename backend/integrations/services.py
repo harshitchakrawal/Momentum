@@ -1,12 +1,20 @@
 import logging
+from datetime import timedelta
 
 import requests
 from django.conf import settings
+from django.utils import timezone
+
+from accounts.services import redis_client
 from .models import Repo, Commit
 
 logger = logging.getLogger(__name__)
 
 EXTERNAL_TIMEOUT = 10
+
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_REDIRECT_URI = "http://localhost:8000/api/calendar/callback/"
+GOOGLE_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
 
 
 class WakatimeOAuthError(Exception):
@@ -14,6 +22,10 @@ class WakatimeOAuthError(Exception):
 class GithubApiError(Exception):
     pass
 class WakatimeApiError(Exception):
+    pass
+class GoogleOAuthError(Exception):
+    pass
+class GoogleApiError(Exception):
     pass
 
 
@@ -86,6 +98,99 @@ def _fetch_wakatime_access_token(code):
 
 def wakatime_oauth_authenticate(code):
     return _fetch_wakatime_access_token(code)
+
+
+def google_oauth_authenticate(code):
+    if not code:
+        raise GoogleOAuthError("Google did not return an authorization code.")
+
+    try:
+        response = requests.post(
+            GOOGLE_TOKEN_URL,
+            data={
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "redirect_uri": GOOGLE_REDIRECT_URI,
+                "grant_type": "authorization_code",
+                "code": code,
+            },
+            timeout=EXTERNAL_TIMEOUT,
+        )
+        response.raise_for_status()
+        refresh_token = response.json().get("refresh_token")
+    except requests.exceptions.RequestException as e:
+        logger.warning("Google token exchange failed: %s", e)
+        raise GoogleOAuthError("Could not reach Google. Try again.")
+
+    if not refresh_token:
+        raise GoogleOAuthError("Google did not return a refresh token.")
+    return refresh_token
+
+
+def get_google_access_token(user):
+    cache_key = f"google_access_token:{user.id}"
+    cached_token = redis_client.get(cache_key)
+    if cached_token:
+        return cached_token.decode()
+
+    try:
+        response = requests.post(
+            GOOGLE_TOKEN_URL,
+            data={
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "refresh_token": user.google_refresh_token,
+                "grant_type": "refresh_token",
+            },
+            timeout=EXTERNAL_TIMEOUT,
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except requests.exceptions.RequestException as e:
+        logger.warning("Google token refresh failed: %s", e)
+        raise GoogleApiError("Could not reach Google Calendar. Try reconnecting your account.")
+
+    access_token = payload["access_token"]
+    redis_client.setex(cache_key, payload["expires_in"] - 60, access_token)
+    return access_token
+
+
+def fetch_google_events(user, days=7):
+    access_token = get_google_access_token(user)
+    now = timezone.now()
+
+    try:
+        response = requests.get(
+            GOOGLE_EVENTS_URL,
+            headers={"Authorization": f"Bearer {access_token}"},
+            params={
+                "timeMin": now.isoformat(),
+                "timeMax": (now + timedelta(days=days)).isoformat(),
+                "singleEvents": "true",
+                "orderBy": "startTime",
+                "maxResults": 100,
+            },
+            timeout=EXTERNAL_TIMEOUT,
+        )
+        response.raise_for_status()
+        items = response.json().get("items", [])
+    except requests.exceptions.RequestException as e:
+        logger.warning("Google events fetch failed: %s", e)
+        raise GoogleApiError("Could not reach Google Calendar. Try reconnecting your account.")
+
+    return [
+        {
+            "id": item["id"],
+            "title": item.get("summary") or "(No title)",
+            "start": item["start"].get("dateTime") or item["start"]["date"],
+            "end": item["end"].get("dateTime") or item["end"]["date"],
+            "all_day": "date" in item["start"],
+            "location": item.get("location"),
+            "html_url": item["htmlLink"],
+            "meet_url": item.get("hangoutLink"),
+        }
+        for item in items
+    ]
 
 
 def revoke_wakatime_token(token):

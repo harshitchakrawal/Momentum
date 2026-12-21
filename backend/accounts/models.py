@@ -7,3 +7,4 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     github_token = models.CharField(max_length=255, null=True, blank=True)
     wakatime_token = models.CharField(max_length=255, null=True, blank=True)
+    google_refresh_token = models.TextField(null=True, blank=True)

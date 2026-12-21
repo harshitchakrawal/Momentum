@@ -21,12 +21,16 @@ class UserSerializer(serializers.Serializer):
     email = serializers.EmailField(read_only=True)
     github_connected = serializers.SerializerMethodField()
     wakatime_connected = serializers.SerializerMethodField()
+    google_calendar_connected = serializers.SerializerMethodField()
 
     def get_github_connected(self, obj):
         return bool(obj.github_token)
 
     def get_wakatime_connected(self, obj):
         return bool(obj.wakatime_token)
+
+    def get_google_calendar_connected(self, obj):
+        return bool(obj.google_refresh_token)
 
 class SendOTPSerializer(serializers.Serializer):
     email = serializers.EmailField()       
