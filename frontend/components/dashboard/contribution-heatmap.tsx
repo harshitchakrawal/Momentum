@@ -20,6 +20,7 @@ function describe(cell: HeatmapCell): string {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
+    year: 'numeric',
   })
   if (cell.count === 0) return `No contributions on ${when}`
   return `${cell.count} contribution${cell.count === 1 ? '' : 's'} on ${when}`
