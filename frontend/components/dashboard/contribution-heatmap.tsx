@@ -58,7 +58,7 @@ export default function ContributionHeatmap({
   }, [weeks])
 
   const { columns, total } = useMemo(() => {
-    const { columns } = buildHeatmap(byDay, weeks)
+    const columns = buildHeatmap(byDay, weeks)
     const total =
       reportedTotal ??
       columns.flat().reduce((sum, cell) => sum + (cell.future ? 0 : cell.count), 0)

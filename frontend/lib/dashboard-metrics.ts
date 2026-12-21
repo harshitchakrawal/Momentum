@@ -70,7 +70,7 @@ export interface HeatmapCell {
 export function buildHeatmap(
   byDay: Map<string, number>,
   weeks = 12,
-): { columns: HeatmapCell[][]; byDay: Map<string, number> } {
+): HeatmapCell[][] {
   const today = startOfDay(new Date())
 
   // Saturday of the current week, then back up to the Sunday `weeks` ago.
@@ -93,7 +93,7 @@ export function buildHeatmap(
     columns.push(column)
   }
 
-  return { columns, byDay }
+  return columns
 }
 
 /**
