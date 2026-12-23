@@ -68,8 +68,8 @@ export default function DashboardLayout({
         {fullBleed ? (
           <main className="flex min-w-0 flex-1 flex-col">{children}</main>
         ) : (
-          <main className="flex-1 px-6 md:px-10 py-12 flex flex-col items-center">
-            <div className="w-full max-w-6xl">{children}</div>
+          <main className="flex min-w-0 flex-1 flex-col items-center px-6 py-12 md:px-10">
+            <div className="w-full max-w-384">{children}</div>
           </main>
         )}
       </div>

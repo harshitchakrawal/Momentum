@@ -62,6 +62,15 @@ const PLUGINS = [
   { label: 'Zoom' },
 ] as const
 
+const OPEN_WIDTH =
+  'group-hover/sidebar:w-75 group-has-[:focus-visible]/sidebar:w-75'
+
+const REVEAL =
+  'opacity-0 transition-opacity duration-150 group-hover/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:opacity-100'
+
+const SHOW_WHEN_OPEN =
+  'hidden group-hover/sidebar:flex group-has-[:focus-visible]/sidebar:flex'
+
 /**
  * Status is shown as a dot, so each one carries an sr-only label — a bare
  * coloured dot means nothing to a screen reader.
@@ -158,99 +167,113 @@ export default function DashboardSidebar({ user }: { user: SidebarUser | null })
   }
 
   return (
-    <aside className="hidden md:flex w-75 shrink-0 flex-col border-r border-line bg-page h-screen sticky top-0">
-      <div className="px-5 h-14 flex items-center border-b border-line">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 font-sans text-md font-semibold tracking-tight text-ink"
-        >
-          {/* alt is empty on purpose — the wordmark next to it already names the link. */}
-          <Image
-            src="/momentum_logo.jpg"
-            alt=""
-            width={24}
-            height={24}
-            className="h-6 w-6 shrink-0 rounded-full object-cover"
-          />
-          Momentum
-        </Link>
-      </div>
+    <aside className="group/sidebar sticky top-0 z-40 hidden h-screen w-16 shrink-0 md:block">
+      <div
+        className={`absolute inset-y-0 left-0 flex w-16 flex-col overflow-hidden border-r border-line bg-page transition-[width,box-shadow] duration-200 ease-out group-hover/sidebar:shadow-2xl group-has-[:focus-visible]/sidebar:shadow-2xl ${OPEN_WIDTH}`}
+      >
+        <div className="flex h-14 shrink-0 items-center border-b border-line px-5">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 whitespace-nowrap font-sans text-md font-semibold tracking-tight text-ink"
+          >
+            {/* alt is empty on purpose — the wordmark next to it already names the link. */}
+            <Image
+              src="/momentum_logo.jpg"
+              alt=""
+              width={24}
+              height={24}
+              className="h-6 w-6 shrink-0 rounded-full object-cover"
+            />
+            <span className={REVEAL}>Momentum</span>
+          </Link>
+        </div>
 
-      <nav className="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
-        {NAV.map(({ label, href, icon: Icon }) => {
-          const active = pathname === href
-          return (
-            <Link
-              key={label}
-              href={href}
-              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[15px]  transition-colors ${
-                active
-                  ? 'text-ink bg-ink/6'
-                  : 'text-ink-3 hover:text-ink hover:bg-ink/4'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </Link>
-          )
-        })}
+        <nav className="flex flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-3">
+          {NAV.map(({ label, href, icon: Icon }) => {
+            const active = pathname === href
+            return (
+              <Link
+                key={label}
+                href={href}
+                className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[15px] transition-colors ${
+                  active
+                    ? 'text-ink bg-ink/6'
+                    : 'text-ink-3 hover:text-ink hover:bg-ink/4'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className={REVEAL}>{label}</span>
+              </Link>
+            )
+          })}
 
-        {/* Plugins — the apps a user can connect to Momentum. */}
-        <button
-          type="button"
-          onClick={() => setPluginsOpen((open) => !open)}
-          aria-expanded={pluginsOpen}
-          className="mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[15px] font-medium text-ink-3 hover:text-ink hover:bg-ink/4 transition-colors"
-        >
-          <MixIcon className="h-4 w-4" />
-          Plugins
-          {pluginsOpen ? (
-            <ChevronDownIcon className="ml-auto h-4 w-4" />
-          ) : (
-            <ChevronRightIcon className="ml-auto h-4 w-4" />
+          {/* Plugins — the apps a user can connect to Momentum. */}
+          <button
+            type="button"
+            onClick={() => setPluginsOpen((open) => !open)}
+            aria-expanded={pluginsOpen}
+            className="mt-1 flex items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[15px] font-medium text-ink-3 hover:text-ink hover:bg-ink/4 transition-colors"
+          >
+            <MixIcon className="h-4 w-4 shrink-0" />
+            <span className={REVEAL}>Plugins</span>
+            <span className={`ml-auto ${REVEAL}`}>
+              {pluginsOpen ? (
+                <ChevronDownIcon className="h-4 w-4" />
+              ) : (
+                <ChevronRightIcon className="h-4 w-4" />
+              )}
+            </span>
+          </button>
+
+          {pluginsOpen && (
+            <div className={`mt-0.5 ml-2 w-64 flex-col gap-0.5 border-l border-line pl-2 ${SHOW_WHEN_OPEN}`}>
+              {PLUGINS.map((plugin) => (
+                <PluginRow
+                  key={plugin.label}
+                  label={plugin.label}
+                  connected={
+                    'connection' in plugin
+                      ? (user?.[plugin.connection] ?? false)
+                      : undefined
+                  }
+                  connectHref={
+                    'connectHref' in plugin ? plugin.connectHref : undefined
+                  }
+                  detailHref={
+                    'detailHref' in plugin ? plugin.detailHref : undefined
+                  }
+                />
+              ))}
+            </div>
           )}
-        </button>
+        </nav>
 
-        {pluginsOpen && (
-          <div className="mt-0.5 ml-2 flex flex-col gap-0.5 border-l border-line pl-2">
-            {PLUGINS.map((plugin) => (
-              <PluginRow
-                key={plugin.label}
-                label={plugin.label}
-                connected={
-                  'connection' in plugin
-                    ? (user?.[plugin.connection] ?? false)
-                    : undefined
-                }
-                connectHref={
-                  'connectHref' in plugin ? plugin.connectHref : undefined
-                }
-                detailHref={
-                  'detailHref' in plugin ? plugin.detailHref : undefined
-                }
-              />
-            ))}
-          </div>
-        )}
-      </nav>
-
-      <div className="p-3 border-t border-line">
-        <div className="flex items-center justify-between px-1">
-          <div className="min-w-0">
-            <p className="text-[15px] text-ink truncate">{user?.username}</p>
-            <p className="text-[13px] text-ink-4 truncate">{user?.email}</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-0.5">
-            <ThemeToggle className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink" />
-            <button
-              onClick={handleLogout}
-              disabled={loggingOut}
-              title="Log out"
-              className="rounded-md p-1.5 text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink disabled:opacity-50"
+        <div className="shrink-0 border-t border-line p-3">
+          <div className="flex w-69 items-center gap-3 px-1">
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line-strong text-[13px] font-semibold uppercase text-ink-2"
             >
-              <ExitIcon className="h-5 w-5" />
-              <span className="sr-only">Log out</span>
-            </button>
+              {user?.username?.charAt(0) ?? '?'}
+            </span>
+            <div className={`flex min-w-0 flex-1 items-center justify-between ${REVEAL}`}>
+              <div className="min-w-0">
+                <p className="truncate text-[15px] text-ink">{user?.username}</p>
+                <p className="truncate text-[13px] text-ink-4">{user?.email}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-0.5">
+                <ThemeToggle className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink" />
+                <button
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  title="Log out"
+                  className="rounded-md p-1.5 text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink disabled:opacity-50"
+                >
+                  <ExitIcon className="h-5 w-5" />
+                  <span className="sr-only">Log out</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
