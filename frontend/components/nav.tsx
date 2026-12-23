@@ -5,8 +5,8 @@ import { motion } from 'framer-motion'
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import TransitionLink from '@/components/transition-link'
-import ThemeToggle from '@/components/theme-toggle'
 import { api } from '@/lib/api'
 
 const links = [
@@ -18,6 +18,7 @@ const links = [
 ]
 
 export default function Nav() {
+  const pathname = usePathname()
   // null = still checking, false = signed out, string = username.
   // Undecided renders nothing, so the CTA never flips after paint.
   const [username, setUsername] = useState<string | null | false>(null)
@@ -31,31 +32,36 @@ export default function Nav() {
   }, [])
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-8 md:pt-6">
+    <div
+      className="fixed inset-x-0 top-0 z-50"
+      style={{ fontFamily: 'var(--font-bricolage), var(--font-sans)' }}
+    >
       <motion.nav
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: 'easeOut', delay: 0.05 }}
-        className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 rounded-full bg-invert pl-4 pr-2 shadow-[0_10px_40px_rgba(0,0,0,0.45)] md:h-[62px] md:pl-6 md:pr-3"
+        className="mx-auto grid h-20 w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 md:px-8"
       >
-        <Link href="/" aria-label="Momentum home" className="flex items-center gap-3 shrink-0">
+        <Link href="/" aria-label="Momentum home" className="flex shrink-0 items-center gap-2.5 justify-self-start">
           <Image
             src="/momentum_logo.jpg"
-            alt="Momentum"
-            width={40}
-            height={40}
+            alt=""
+            width={36}
+            height={36}
             priority
-            className="h-10 w-10 rounded-full object-cover"
+            className="h-9 w-9 rounded-lg object-cover"
           />
-          <span className="font-mono text-[18px] font-semibold uppercase tracking-[0.1em] text-invert-ink">
-            Momentum
-          </span>
+          <span className="text-[17px] font-semibold tracking-tight text-white">Momentum</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden items-center gap-2 md:flex">
           {links.map(({ label, href }) => {
-            const cls =
-              'font-mono text-[15px] text-invert-ink-2 hover:text-invert-ink transition-colors'
+            const active = href === '/' ? pathname === '/' : pathname.startsWith(href) && href !== '#'
+            const cls = `rounded-xl border px-5 py-2.5 text-[15px] text-white transition-colors ${
+              active
+                ? 'border-white/25 bg-white/10 font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-md'
+                : 'border-transparent hover:bg-white/5'
+            }`
             if (label === 'Home' || label === 'About') {
               return (
                 <TransitionLink key={label} href={href} className={cls}>
@@ -71,32 +77,15 @@ export default function Nav() {
           })}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <ThemeToggle />
+        <div className="flex shrink-0 items-center gap-2 justify-self-end">
 
-          {username ? (
-            <Link
-              href="/dashboard"
-              title={`Signed in as ${username}`}
-              className="font-mono flex shrink-0 items-center gap-2 bg-page text-ink text-md font-medium px-4 md:px-5 py-2.5 rounded-full hover:bg-page/85 transition-colors"
-            >
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink/15 text-[11px] font-semibold uppercase">
-                {username.slice(0, 1)}
-              </span>
-              <span className="max-w-32 truncate">{username}</span>
-            </Link>
-          ) : username === false ? (
-            <Link
-              href="/signup"
-              className="font-mono shrink-0 bg-page text-ink text-md font-medium px-5 md:px-6 py-3 rounded-full hover:bg-page/85 transition-colors"
-            >
-              Try Momentum
-            </Link>
-          ) : (
-            // Placeholder while the session check is in flight, so the pill does
-            // not visibly swap once the answer arrives.
-            <span aria-hidden className="h-12 w-36 shrink-0 rounded-full bg-page/30" />
-          )}
+          <Link
+            href={username ? '/dashboard' : '/login'}
+            title={username ? `Signed in as ${username}` : undefined}
+            className="shrink-0 rounded-xl bg-white px-6 py-2.5 text-[15px] font-semibold text-black transition-colors hover:bg-white/90"
+          >
+            Get in
+          </Link>
         </div>
       </motion.nav>
     </div>
