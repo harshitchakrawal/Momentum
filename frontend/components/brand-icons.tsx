@@ -5,7 +5,7 @@
    kept on its own viewBox so the geometry stays exact.
    Nothing here is redrawn by hand.
 
-   Shared by the features section and the AI insights section — the paths are
+   Shared by the features section and the dashboard — the paths are
    long enough that a second copy would be a liability.
    ────────────────────────────────────────────────────────────────────────── */
 
