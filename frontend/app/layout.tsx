@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {
+  Bricolage_Grotesque,
   Caveat,
   Dancing_Script,
   Manrope,
@@ -20,6 +21,11 @@ const playfair = Playfair_Display({
 
 const manrope = Manrope({
   variable: "--font-manrope",
+  subsets: ["latin"],
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
 });
 
@@ -71,19 +77,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${ranade.variable} ${playfair.variable} ${paquito.variable} ${manrope.variable} ${robotoSlab.variable} ${dancingScript.variable} ${caveat.variable} h-full antialiased`}
-      suppressHydrationWarning
+      className={`${ranade.variable} ${playfair.variable} ${paquito.variable} ${manrope.variable} ${bricolage.variable} ${robotoSlab.variable} ${dancingScript.variable} ${caveat.variable} dark h-full antialiased`}
     >
-      <head>
-        {/* Runs before first paint so a dark-theme visitor never sees a white
-            flash. Must stay inline and synchronous — a deferred script would
-            land after the browser has already painted. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col">
         {/* The GitHub endpoints re-sync from GitHub on every request, so each
             extra fetch costs a burst of upstream calls. Relax both once syncing

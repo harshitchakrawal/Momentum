@@ -16,7 +16,6 @@ import {
   ExitIcon,
 } from '@radix-ui/react-icons'
 import { api, API_BASE_URL, startOAuthConnect } from '@/lib/api'
-import ThemeToggle from '@/components/theme-toggle'
 
 interface SidebarUser {
   username: string
@@ -262,7 +261,6 @@ export default function DashboardSidebar({ user }: { user: SidebarUser | null })
                 <p className="truncate text-[13px] text-ink-4">{user?.email}</p>
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
-                <ThemeToggle className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink" />
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
