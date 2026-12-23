@@ -9,7 +9,11 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       autoRaf: true,
     })
 
+    const observer = new ResizeObserver(() => lenis.resize())
+    observer.observe(document.body)
+
     return () => {
+      observer.disconnect()
       lenis.destroy()
     }
   }, [])
