@@ -6,91 +6,16 @@ import { useDashboardUser } from '../../layout'
 import StatTile from '@/components/dashboard/stat-tile'
 import PluginHeader from '@/components/dashboard/plugin-header'
 import { StatTileSkeleton, ListSkeleton } from '@/components/dashboard/skeleton'
-
-interface CalendarEvent {
-  id: string
-  title: string
-  start: string
-  end: string
-  all_day: boolean
-  location: string | null
-  html_url: string
-  meet_url: string | null
-}
-
-interface EventsResponse {
-  events: CalendarEvent[]
-}
-
-interface DayGroup {
-  key: string
-  date: Date
-  events: CalendarEvent[]
-}
-
-function parseEventDate(value: string, allDay: boolean): Date {
-  if (!allDay) return new Date(value)
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
-}
-
-function dayKey(date: Date): string {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
-}
-
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-}
-
-function formatShortDate(date: Date): string {
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' })
-}
-
-function dayLabel(date: Date, today: Date): string {
-  const diff = Math.round((date.getTime() - today.getTime()) / 86_400_000)
-  if (diff === 0) return 'Today'
-  if (diff === 1) return 'Tomorrow'
-  return date.toLocaleDateString([], {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
-function eventTimeLabel(event: CalendarEvent): string {
-  const start = parseEventDate(event.start, event.all_day)
-  const end = parseEventDate(event.end, event.all_day)
-
-  if (event.all_day) {
-    const lastDay = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1)
-    return lastDay > start ? `All day · until ${formatShortDate(lastDay)}` : 'All day'
-  }
-
-  if (dayKey(start) !== dayKey(end)) {
-    return `${formatTime(start)} – ${formatShortDate(end)}, ${formatTime(end)}`
-  }
-  return `${formatTime(start)} – ${formatTime(end)}`
-}
-
-function groupByDay(events: CalendarEvent[], today: Date): DayGroup[] {
-  const groups = new Map<string, DayGroup>()
-
-  for (const event of events) {
-    const start = startOfDay(parseEventDate(event.start, event.all_day))
-    const date = start < today ? today : start
-    const key = dayKey(date)
-
-    const group = groups.get(key) ?? { key, date, events: [] }
-    group.events.push(event)
-    groups.set(key, group)
-  }
-
-  return [...groups.values()].sort((a, b) => a.date.getTime() - b.date.getTime())
-}
+import { dayKey, startOfDay } from '@/lib/dashboard-metrics'
+import {
+  type CalendarEvent,
+  type EventsResponse,
+  parseEventDate,
+  formatTime,
+  dayLabel,
+  eventTimeLabel,
+  groupByDay,
+} from '@/lib/calendar'
 
 function EventRow({ event }: { event: CalendarEvent }) {
   return (

@@ -131,6 +131,16 @@ export default function WakatimePanel({ stats }: { stats: WakatimeStats }) {
   )
 }
 
+export interface WakatimeDay {
+  date: string
+  total_seconds: number
+  text: string
+}
+
+export interface WakatimeSummaries {
+  days: WakatimeDay[]
+}
+
 /** WakaTime's `status_bar/today` payload, narrowed to the grand total. */
 export interface WakatimeToday {
   data?: {

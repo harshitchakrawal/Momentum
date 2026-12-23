@@ -44,7 +44,7 @@ function isPriority(raw: unknown): raw is Priority {
 
 // The API sends null for "no due date"; the UI works in empty strings, so the
 // two are translated here and in toPayload rather than everywhere downstream.
-function normalise(raw: unknown): Task[] {
+export function normalise(raw: unknown): Task[] {
   if (!Array.isArray(raw)) return []
 
   return raw.map((task) => ({
@@ -59,7 +59,7 @@ function normalise(raw: unknown): Task[] {
   }))
 }
 
-function toPayload(input: NewTaskInput) {
+export function toPayload(input: NewTaskInput) {
   return { ...input, due: input.due === '' ? null : input.due }
 }
 

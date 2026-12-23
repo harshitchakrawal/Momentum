@@ -3,25 +3,37 @@
 import { Suspense, useMemo } from 'react'
 import useSWR from 'swr'
 import { useSearchParams } from 'next/navigation'
+import { CircleCheck, Code, Flame } from 'lucide-react'
 import { API_BASE_URL, fetcher, startOAuthConnect } from '@/lib/api'
 import { useDashboardUser } from './layout'
 import {
   countByDay,
   contributionsByDay,
   type Contributions,
+  dayKey,
+  startOfDay,
   streaks,
   periodComparison,
   activeRepoCount,
 } from '@/lib/dashboard-metrics'
-import StatTile from '@/components/dashboard/stat-tile'
+import { GithubIcon } from '@/components/brand-icons'
 import ContributionHeatmap from '@/components/dashboard/contribution-heatmap'
+import CodingActivity from '@/components/dashboard/coding-activity'
+import TodayFocus, { useTodayTasks } from '@/components/dashboard/today-focus'
+import CalendarCard from '@/components/dashboard/calendar-card'
 import {
-  type WakatimeStats,
-  type WakatimeToday,
-} from '@/components/dashboard/wakatime-panel'
+  KpiCard,
+  Delta,
+  Sparkline,
+  MiniBars,
+  ProgressBar,
+  StreakDots,
+} from '@/components/dashboard/kpi-card'
+import { type WakatimeSummaries } from '@/components/dashboard/wakatime-panel'
 import {
   StatTileSkeleton,
   HeatmapSkeleton,
+  PanelSkeleton,
   RepoGridSkeleton,
 } from '@/components/dashboard/skeleton'
 
@@ -43,14 +55,28 @@ interface Commit {
   author_date: string
 }
 
-/** The list below the fold is a preview, not an archive. */
 const REPO_PREVIEW = 6
+
+function formatDuration(seconds: number): string {
+  const totalMinutes = Math.round(seconds / 60)
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  if (hours === 0) return `${minutes}m`
+  return `${hours}h ${String(minutes).padStart(2, '0')}m`
+}
+
+function lastDays(count: number): Date[] {
+  const today = startOfDay(new Date())
+  return Array.from(
+    { length: count },
+    (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - (count - 1 - i)),
+  )
+}
 
 export default function Dashboard() {
   const user = useDashboardUser()
+  const wakatimeConnected = user?.wakatime_connected ?? false
 
-  // Cached by SWR, so leaving the page and coming back renders from cache
-  // instead of re-hitting GitHub.
   const {
     data: reposData,
     error: reposError,
@@ -65,27 +91,14 @@ export default function Dashboard() {
     user?.github_connected ? '/github/contributions/' : null,
     fetcher,
   )
+  const {
+    data: summaries,
+    error: summariesError,
+    isLoading: summariesLoading,
+  } = useSWR<WakatimeSummaries>(wakatimeConnected ? '/wakatime/summaries/' : null, fetcher)
 
-  // Passing null as the key tells SWR not to fetch at all — no point asking for
-  // stats the user has no token for.
-  const { data: wakatime } = useSWR<WakatimeStats>(
-    user?.wakatime_connected ? '/wakatime/stats/' : null,
-    fetcher,
-  )
-  const { data: todayData } = useSWR<WakatimeToday>(
-    user?.wakatime_connected ? '/wakatime/today/' : null,
-    fetcher,
-  )
-
-  // Hours as a short decimal — "2.5 hrs" fits a tile, "2 hrs 30 mins" does not.
-  // The exact wording still shows as the hint underneath.
-  const todayTotal = todayData?.data?.grand_total
-
-  const weekSeconds = wakatime?.data?.total_seconds
-  const weekHours =
-    weekSeconds != null ? Math.round((weekSeconds / 3600) * 10) / 10 : null
-  const dailyAverageHours =
-    weekSeconds != null ? Math.round((weekSeconds / 7 / 3600) * 10) / 10 : null
+  const { dueToday } = useTodayTasks()
+  const doneToday = dueToday.filter((t) => t.done).length
 
   const githubConnected = user?.github_connected ?? false
   const repos = useMemo(() => (Array.isArray(reposData) ? reposData : []), [reposData])
@@ -103,6 +116,21 @@ export default function Dashboard() {
       active: activeRepoCount(repos, 30),
     }
   }, [commits, contributions, repos])
+
+  const coding = useMemo(() => {
+    const days = summaries?.days ?? []
+    const thisWeek = days.slice(-7)
+    const lastWeek = days.slice(-14, -7)
+    const sum = (list: typeof days) => list.reduce((total, day) => total + day.total_seconds, 0)
+    return {
+      thisWeek,
+      seconds: sum(thisWeek),
+      delta: lastWeek.length > 0 ? sum(thisWeek) - sum(lastWeek) : null,
+    }
+  }, [summaries])
+
+  const week = lastDays(7)
+  const weekContributions = week.map((date) => metrics.byDay.get(dayKey(date)) ?? 0)
 
   const recentRepos = useMemo(
     () =>
@@ -166,6 +194,8 @@ export default function Dashboard() {
     )
   }
 
+  const connectWakatime = () => startOAuthConnect(`${API_BASE_URL}/api/wakatime/connect/`)
+
   return (
     <>
       <Greeting
@@ -178,85 +208,149 @@ export default function Dashboard() {
         <ConnectAlert />
       </Suspense>
 
-      {/* Summary ------------------------------------------------------- */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {loading ? (
-          Array.from({ length: 4 }).map((_, i) => <StatTileSkeleton key={i} />)
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {!wakatimeConnected ? (
+          <KpiCard
+            icon={<Code className="h-4 w-4" aria-hidden="true" />}
+            label="Coding time"
+            value="—"
+            footer={
+              <button type="button" onClick={connectWakatime} className="underline-offset-2 hover:text-ink hover:underline">
+                Connect WakaTime
+              </button>
+            }
+          />
+        ) : summariesLoading ? (
+          <StatTileSkeleton />
         ) : (
-          <>
-            {!user?.wakatime_connected ? (
-              // No WakaTime, no hours to show — keep both slots useful.
-              <>
-                <StatTile
-                  label="Active repos"
-                  value={metrics.active}
-                  hint={`of ${repos.length} total`}
-                />
-                <StatTile
-                  label="Commits tracked"
-                  value={commits.length}
-                  hint="All time"
-                />
-              </>
+          <KpiCard
+            icon={<Code className="h-4 w-4" aria-hidden="true" />}
+            label="Coding time"
+            value={summariesError ? '—' : formatDuration(coding.seconds)}
+            footer={
+              summariesError ? (
+                'Reconnect WakaTime to load this'
+              ) : coding.delta !== null ? (
+                <Delta value={coding.delta} text={formatDuration(Math.abs(coding.delta))} period="last week" />
+              ) : (
+                'Last 7 days'
+              )
+            }
+            visual={<Sparkline values={coding.thisWeek.map((day) => day.total_seconds)} />}
+          />
+        )}
+
+        <KpiCard
+          icon={<CircleCheck className="h-4 w-4" aria-hidden="true" />}
+          label="Tasks completed"
+          value={
+            <>
+              {doneToday}
+              <span className="text-[15px] font-normal text-ink-3"> / {dueToday.length}</span>
+            </>
+          }
+          footer={
+            dueToday.length === 0 ? (
+              'Nothing due today'
             ) : (
               <>
-                <StatTile
-                  label="Coding time"
-                  value={weekHours ?? 0}
-                  unit="hrs"
-                  hint={`Today ${todayTotal?.text ?? 'nothing yet'}`}
-                />
-                <StatTile
-                  label="Daily average"
-                  value={dailyAverageHours ?? 0}
-                  unit="hrs"
-                  hint="Last 7 days"
-                />
+                {Math.round((doneToday / dueToday.length) * 100)}% of today&apos;s tasks
+                <ProgressBar ratio={doneToday / dueToday.length} label="Today's tasks completed" />
               </>
-            )}
-            <StatTile
-              label="Contributions this week"
+            )
+          }
+        />
+
+        {loading ? (
+          <>
+            <StatTileSkeleton />
+            <StatTileSkeleton />
+          </>
+        ) : (
+          <>
+            <KpiCard
+              icon={
+                <span className="h-4 w-4">
+                  <GithubIcon />
+                </span>
+              }
+              label="Contributions"
               value={metrics.week.current}
-              delta={{ value: metrics.week.delta, period: 'last week' }}
+              footer={<Delta value={metrics.week.delta} period="last week" />}
+              visual={<MiniBars values={weekContributions} />}
             />
-            <StatTile
-              label="Current Github streak"
-              value={metrics.current}
-              unit={metrics.current === 1 ? 'day' : 'days'}
-              hint={`Longest ${metrics.longest}`}
+            <KpiCard
+              icon={<Flame className="h-4 w-4" aria-hidden="true" />}
+              label="Current streak"
+              value={
+                <>
+                  {metrics.current}
+                  <span className="text-[15px] font-normal text-ink-3">
+                    {' '}
+                    {metrics.current === 1 ? 'day' : 'days'}
+                  </span>
+                </>
+              }
+              footer={`Longest: ${metrics.longest} ${metrics.longest === 1 ? 'day' : 'days'}`}
+              visual={
+                <StreakDots
+                  days={week.map((date, i) => ({
+                    label: date.toLocaleDateString([], { weekday: 'narrow' }),
+                    active: weekContributions[i] > 0,
+                  }))}
+                />
+              }
             />
           </>
         )}
       </div>
 
-      {/* Trend --------------------------------------------------------- */}
-      <div className="mt-4">
-        {loading ? <HeatmapSkeleton /> : <ContributionHeatmap byDay={metrics.byDay} total={metrics.total} />}
-      </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-12">
+        <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-7 xl:col-span-5">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+              <Code className="h-4 w-4 text-ink-3" aria-hidden="true" />
+              Coding activity
+            </h2>
+            <p className="text-[12px] text-ink-3">Last 7 days · WakaTime</p>
+          </div>
 
-      {/* Time tracked -------------------------------------------------- */}
-      <div className="mt-4">
-        {!user?.wakatime_connected ? (
-          <section className="rounded-lg border border-line bg-surface p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-ink">Coding time</h2>
-              <p className="text-[12px] text-ink-3">WakaTime</p>
+          {!wakatimeConnected ? (
+            <div className="py-6">
+              <p className="max-w-sm text-[13px] text-ink-3">
+                Connect WakaTime to see how long you code each day.
+              </p>
+              <button
+                type="button"
+                onClick={connectWakatime}
+                className="mt-4 rounded-md border border-line-strong px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-ink/4"
+              >
+                Connect WakaTime
+              </button>
             </div>
-            <p className="mt-3 max-w-md text-[13px] text-ink-3">
-              Connect WakaTime to see how long you actually spend coding, broken
-              down by language and project.
+          ) : summariesLoading ? (
+            <PanelSkeleton rows={5} />
+          ) : summariesError ? (
+            <p className="py-6 text-[13px] text-ink-3">
+              Daily coding time needs one more WakaTime permission. Disconnect
+              WakaTime and connect it again to allow it.
             </p>
-            <button
-              type="button"
-              onClick={() =>
-                startOAuthConnect(`${API_BASE_URL}/api/wakatime/connect/`)
-              }
-              className="mt-4 inline-block rounded-md border border-line-strong px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-ink/4"
-            >
-              Connect WakaTime
-            </button>
-          </section>
-        ) : null}
+          ) : (
+            <CodingActivity days={coding.thisWeek} />
+          )}
+        </section>
+
+        <div className="lg:col-span-5 xl:col-span-4">
+          <TodayFocus />
+        </div>
+
+        <div className="lg:col-span-12 xl:col-span-3 xl:row-span-2">
+          <CalendarCard connected={user?.google_calendar_connected ?? false} />
+        </div>
+
+        <div className="min-w-0 lg:col-span-12 xl:col-span-9">
+          {loading ? <HeatmapSkeleton /> : <ContributionHeatmap byDay={metrics.byDay} total={metrics.total} />}
+        </div>
       </div>
 
       <section className="mt-4 rounded-lg border border-line bg-surface p-5">
