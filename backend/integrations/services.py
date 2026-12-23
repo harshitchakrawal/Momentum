@@ -15,6 +15,7 @@ EXTERNAL_TIMEOUT = 10
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 GOOGLE_REDIRECT_URI = "http://localhost:8000/api/calendar/callback/"
 GOOGLE_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 
 
 class WakatimeOAuthError(Exception):
@@ -127,8 +128,16 @@ def google_oauth_authenticate(code):
     return refresh_token
 
 
+def _google_access_token_key(user_id):
+    return f"google_access_token:{user_id}"
+
+
+def clear_google_access_token(user):
+    redis_client.delete(_google_access_token_key(user.id))
+
+
 def get_google_access_token(user):
-    cache_key = f"google_access_token:{user.id}"
+    cache_key = _google_access_token_key(user.id)
     cached_token = redis_client.get(cache_key)
     if cached_token:
         return cached_token.decode()
@@ -215,6 +224,28 @@ def unlink_wakatime_account(user):
 
     user.wakatime_token = None
     user.save(update_fields=["wakatime_token"])
+    return user
+
+
+def revoke_google_token(token):
+    try:
+        response = requests.post(
+            GOOGLE_REVOKE_URL,
+            data={"token": token},
+            timeout=EXTERNAL_TIMEOUT,
+        )
+        response.raise_for_status()
+    except requests.exceptions.RequestException as e:
+        logger.warning("Google token revocation failed: %s", e)
+
+
+def unlink_google_calendar(user):
+    if user.google_refresh_token:
+        revoke_google_token(user.google_refresh_token)
+
+    user.google_refresh_token = None
+    user.save(update_fields=["google_refresh_token"])
+    clear_google_access_token(user)
     return user
 
 def sync_github_repos(github_token, user):

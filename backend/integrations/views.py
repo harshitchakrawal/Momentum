@@ -29,6 +29,8 @@ from .services import (
     GOOGLE_REDIRECT_URI,
     fetch_google_events,
     GoogleApiError,
+    unlink_google_calendar,
+    clear_google_access_token,
 )
 
 # 502 rather than 401: the caller's session is fine, the upstream provider is
@@ -142,6 +144,7 @@ class GoogleCalendarCallbackView(APIView):
 
         user.google_refresh_token = refresh_token
         user.save(update_fields=["google_refresh_token"])
+        clear_google_access_token(user)
 
         return redirect(FRONTEND_DASHBOARD)
 
@@ -157,6 +160,12 @@ class GoogleCalendarEventsView(APIView):
             return Response({"error": str(e)}, status=UPSTREAM_FAILED)
 
         return Response({"events": events})
+
+
+class GoogleCalendarDisconnectView(APIView):
+    def post(self, request):
+        unlink_google_calendar(request.user)
+        return Response({"message": "Google Calendar disconnected"}, status=200)
 
 
 class WakatimeDisconnectView(APIView):
