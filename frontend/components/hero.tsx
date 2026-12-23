@@ -14,62 +14,70 @@ const rise = (i: number) => ({
 export default function Hero() {
   return (
     <MotionConfig reducedMotion="user">
-      <section className="relative min-h-screen overflow-hidden bg-page">
+      <section className="dark relative min-h-screen overflow-hidden bg-page">
         <Image
-          src="/hero4.png"
+          src="/Glossy%20Diagonal%20Wave%20Ribs.png"
           alt=""
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center dark:hidden"
+          className="object-cover object-center"
         />
-        <Image
-          src="/darkhero5.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="hidden object-cover object-center dark:block"
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-black/55 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_50%,rgba(0,0,0,0.5),transparent_75%)]"
         />
 
-        {/* Copy sits in the empty band at the top of the photo — white in the
-            light cut, black in the dark one — so the text just follows --ink. */}
-        <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-start px-6 pt-24 text-center">
-          <motion.h1
-            {...rise(1)}
-            className="text-[clamp(2.75rem,6.5vw,4.75rem)] font-normal leading-[0.90] mt-5 tracking-normal text-ink"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            track your code
-            <br />
-            own your code
-          </motion.h1>
-
-          <motion.p
-            {...rise(2)}
-            className="mt-2 max-w-xl text-[17px] leading-relaxed text-ink-2"
-          >
-            Your commits, your hours, your streaks — all in one place. Stop guessing
-            how productive you are. Start proving it.
-          </motion.p>
-
-          <motion.div
-            {...rise(3)}
-            className="mt-5 flex flex-wrap items-center justify-center gap-3"
-          >
-            <Link
-              href="/signup"
-              className="rounded-full bg-invert px-6 py-3.5 text-sm font-semibold text-invert-ink transition-colors hover:bg-invert/90"
+        <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col items-center justify-center px-4 pt-24 pb-16 md:px-8">
+          <div className="flex max-w-2xl flex-col items-center text-center">
+            <motion.p
+              {...rise(0)}
+              className="text-[12px] font-medium uppercase tracking-[0.18em] text-ink-2"
             >
-              Start tracking free
-            </Link>
-            <Link
-              href="#features"
-              className="rounded-full border border-ink/20 px-6 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-ink/5"
+              Developer productivity, measured
+            </motion.p>
+
+            <motion.h1
+              {...rise(1)}
+              className="mt-5 text-[clamp(2.75rem,6vw,5rem)] font-normal leading-[0.92] tracking-normal text-ink"
+              style={{ fontFamily: 'var(--font-display)' }}
             >
-              See how it works
-            </Link>
-          </motion.div>
+              track your code
+              <br />
+              own your code
+            </motion.h1>
+
+            <motion.p
+              {...rise(2)}
+              className="mt-6 max-w-lg text-[17px] leading-relaxed text-ink-2"
+            >
+              Your commits, coding hours, tasks and meetings in one place. Stop
+              guessing how productive you are and keep your momentum going.
+            </motion.p>
+
+            <motion.div {...rise(3)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/signup"
+                className="rounded-full bg-invert px-6 py-3.5 text-sm font-semibold text-invert-ink transition-colors hover:bg-invert/90"
+              >
+                Start tracking free
+              </Link>
+              <Link
+                href="#features"
+                className="rounded-full border border-ink/25 px-6 py-3.5 text-sm font-medium text-ink backdrop-blur-sm transition-colors hover:bg-ink/10"
+              >
+                See how it works
+              </Link>
+            </motion.div>
+
+            <motion.p {...rise(4)} className="mt-10 text-[13px] text-ink-2">
+              Works with GitHub · WakaTime · Google Calendar
+            </motion.p>
+          </div>
         </div>
       </section>
     </MotionConfig>
