@@ -355,6 +355,32 @@ def fetch_wakatime_stats(wakatime_token):
         logger.warning("WakaTime stats fetch failed: %s", e)
         raise WakatimeApiError("Could not reach WakaTime. Try reconnecting your account.")
     
+def fetch_wakatime_summaries(wakatime_token):
+    try:
+        response = requests.get(
+            "https://wakatime.com/api/v1/users/current/summaries",
+            headers={"Authorization": f"Bearer {wakatime_token}"},
+            params={"range": "Last 14 Days"},
+            timeout=EXTERNAL_TIMEOUT,
+        )
+        response.raise_for_status()
+        items = response.json().get("data", [])
+    except requests.exceptions.RequestException as e:
+        logger.warning("WakaTime summaries fetch failed: %s", e)
+        raise WakatimeApiError("Could not reach WakaTime. Try reconnecting your account.")
+
+    return {
+        "days": [
+            {
+                "date": item["range"]["date"],
+                "total_seconds": item["grand_total"]["total_seconds"],
+                "text": item["grand_total"]["text"],
+            }
+            for item in items
+        ]
+    }
+
+
 def fetch_wakatime_todaygraph(wakatime_token):
     try:
         response = requests.get("https://wakatime.com/api/v1/users/current/status_bar/today",

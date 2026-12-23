@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
-from integrations.views import WakatimeConnectView, WakatimeCallbackView, WakatimeDisconnectView, WakatimeStatsView, WakatimeTodayStatsView, GoogleCalendarConnectView, GoogleCalendarCallbackView, GoogleCalendarEventsView, GoogleCalendarDisconnectView
+from integrations.views import WakatimeConnectView, WakatimeCallbackView, WakatimeDisconnectView, WakatimeStatsView, WakatimeTodayStatsView, WakatimeSummariesView, GoogleCalendarConnectView, GoogleCalendarCallbackView, GoogleCalendarEventsView, GoogleCalendarDisconnectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -31,6 +31,7 @@ urlpatterns = [
     path('api/wakatime/disconnect/', WakatimeDisconnectView.as_view(), name='wakatime-disconnect'),
     path('api/wakatime/stats/', WakatimeStatsView.as_view(), name="wakatime_stats"),
     path('api/wakatime/today/', WakatimeTodayStatsView.as_view(), name="wakatime_today_stats"),
+    path('api/wakatime/summaries/', WakatimeSummariesView.as_view(), name="wakatime_summaries"),
     path('api/calendar/connect/', GoogleCalendarConnectView.as_view(), name='google-calendar-connect'),
     path('api/calendar/callback/', GoogleCalendarCallbackView.as_view(), name='google-calendar-callback'),
     path('api/calendar/events/', GoogleCalendarEventsView.as_view(), name='google-calendar-events'),

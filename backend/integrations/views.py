@@ -21,6 +21,7 @@ from .services import (
     WakatimeApiError,
     fetch_wakatime_stats,
     fetch_wakatime_todaygraph,
+    fetch_wakatime_summaries,
     unlink_wakatime_account,
     fetch_github_contributions,
     GithubApiError,
@@ -79,7 +80,7 @@ class WakatimeConnectView(APIView):
             f"?client_id={settings.WAKATIME_CLIENT_ID}"
             "&response_type=code"
             "&redirect_uri=http://localhost:8000/api/wakatime/callback/"
-            "&scope=read_stats"
+            "&scope=read_stats,read_summaries"
             f"&state={state}"
         )
         return redirect(wakatime_authorize_url)
@@ -183,6 +184,19 @@ class WakatimeStatsView(APIView):
 
         return Response(stats)
     
+class WakatimeSummariesView(APIView):
+    def get(self, request):
+        if not request.user.wakatime_token:
+            return Response({"error": "WakaTime not connected"}, status=400)
+
+        try:
+            summaries = fetch_wakatime_summaries(request.user.wakatime_token)
+        except WakatimeApiError as e:
+            return Response({"error": str(e)}, status=UPSTREAM_FAILED)
+
+        return Response(summaries)
+
+
 class WakatimeTodayStatsView(APIView):
     def get(self, request):
         try:
