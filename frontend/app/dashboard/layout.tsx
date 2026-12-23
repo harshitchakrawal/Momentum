@@ -14,6 +14,7 @@ export interface DashboardUser {
   email: string
   github_connected: boolean
   wakatime_connected: boolean
+  google_calendar_connected: boolean
 }
 
 const UserContext = createContext<DashboardUser | null>(null)

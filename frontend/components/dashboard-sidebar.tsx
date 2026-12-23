@@ -23,6 +23,7 @@ interface SidebarUser {
   email: string
   github_connected: boolean
   wakatime_connected: boolean
+  google_calendar_connected: boolean
 }
 
 const NAV = [
@@ -50,7 +51,12 @@ const PLUGINS = [
     connectHref: `${API_BASE_URL}/api/wakatime/connect/`,
     detailHref: '/dashboard/plugins/wakatime',
   },
-  { label: 'Google Calendar' },
+  {
+    label: 'Google Calendar',
+    connection: 'google_calendar_connected',
+    connectHref: `${API_BASE_URL}/api/calendar/connect/`,
+    detailHref: '/dashboard/plugins/google-calendar',
+  },
   { label: 'Google Meet' },
   { label: 'Jira' },
   { label: 'Zoom' },
