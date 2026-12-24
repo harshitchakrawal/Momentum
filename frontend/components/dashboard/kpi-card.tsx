@@ -14,18 +14,24 @@ export function KpiCard({
   visual?: React.ReactNode
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-line bg-surface p-4">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-line-strong text-ink-2">
-        {icon}
-      </span>
+    <div className="@container rounded-lg border border-line bg-surface">
+      <div className="flex items-start gap-2.5 p-3 @min-[290px]:gap-3 @min-[290px]:p-4">
+        <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-md border border-line-strong text-ink-2 @min-[254px]:grid @min-[290px]:h-9 @min-[290px]:w-9">
+          {icon}
+        </span>
 
-      <div className="min-w-0 flex-1">
-        <p className="text-[12px] text-ink-3">{label}</p>
-        <p className="mt-1.5 text-[24px] font-semibold leading-none text-ink">{value}</p>
-        {footer && <div className="mt-2 text-[12px] text-ink-3">{footer}</div>}
+        <div className="min-w-0 flex-1">
+          <p className="whitespace-nowrap text-[13px] text-ink-3 @min-[290px]:text-[14px]">{label}</p>
+          <p className="mt-1.5 whitespace-nowrap text-[22px] font-semibold leading-none text-ink @min-[290px]:text-[24px]">
+            {value}
+          </p>
+          {footer && (
+            <div className="mt-2 text-[13px] text-ink-3 @min-[290px]:text-[14px]">{footer}</div>
+          )}
+        </div>
+
+        {visual && <div className="shrink-0 self-center">{visual}</div>}
       </div>
-
-      {visual && <div className="shrink-0 self-center">{visual}</div>}
     </div>
   )
 }

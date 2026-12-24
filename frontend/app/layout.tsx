@@ -3,6 +3,7 @@ import {
   Bricolage_Grotesque,
   Caveat,
   Dancing_Script,
+  Inter,
   Manrope,
   Playfair_Display,
   Roboto_Slab,
@@ -21,6 +22,11 @@ const playfair = Playfair_Display({
 
 const manrope = Manrope({
   variable: "--font-manrope",
+  subsets: ["latin"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -77,7 +83,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${ranade.variable} ${playfair.variable} ${paquito.variable} ${manrope.variable} ${bricolage.variable} ${robotoSlab.variable} ${dancingScript.variable} ${caveat.variable} dark h-full antialiased`}
+      className={`${ranade.variable} ${playfair.variable} ${paquito.variable} ${manrope.variable} ${inter.variable} ${bricolage.variable} ${robotoSlab.variable} ${dancingScript.variable} ${caveat.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {/* The GitHub endpoints re-sync from GitHub on every request, so each

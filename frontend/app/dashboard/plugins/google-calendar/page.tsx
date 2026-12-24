@@ -10,6 +10,7 @@ import { dayKey, startOfDay } from '@/lib/dashboard-metrics'
 import {
   type CalendarEvent,
   type EventsResponse,
+  EVENTS_SWR_OPTIONS,
   parseEventDate,
   formatTime,
   dayLabel,
@@ -56,6 +57,7 @@ export default function GoogleCalendarPluginPage() {
   const { data, error, isLoading } = useSWR<EventsResponse>(
     connected ? '/calendar/events/' : null,
     fetcher,
+    EVENTS_SWR_OPTIONS,
   )
 
   const events = data?.events ?? []
@@ -78,8 +80,8 @@ export default function GoogleCalendarPluginPage() {
 
       {!connected ? (
         <div className="rounded-lg border border-line bg-surface p-10 text-center">
-          <p className="text-[15px] text-ink">Nothing to show yet</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[16px] text-ink">Nothing to show yet</p>
+          <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-3">
             Connect Google Calendar above to see your upcoming events here.
           </p>
         </div>
@@ -96,16 +98,16 @@ export default function GoogleCalendarPluginPage() {
         </>
       ) : error ? (
         <div className="rounded-lg border border-danger-line bg-danger-bg p-10 text-center">
-          <p className="text-[15px] text-danger">Could not load your calendar</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[16px] text-danger">Could not load your calendar</p>
+          <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-3">
             Google did not respond. If this keeps happening, disconnect and
             connect Google Calendar again.
           </p>
         </div>
       ) : events.length === 0 ? (
         <div className="rounded-lg border border-line bg-surface p-10 text-center">
-          <p className="text-[15px] text-ink">Nothing scheduled</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[16px] text-ink">Nothing scheduled</p>
+          <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-3">
             Your calendar is clear for the next 7 days.
           </p>
         </div>
@@ -138,7 +140,7 @@ export default function GoogleCalendarPluginPage() {
 
           <section className="mt-4 rounded-lg border border-line bg-surface p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-ink">Upcoming</h2>
+              <h2 className="text-[16px] font-semibold text-ink">Upcoming</h2>
               <p className="text-[12px] text-ink-3">Next 7 days</p>
             </div>
 

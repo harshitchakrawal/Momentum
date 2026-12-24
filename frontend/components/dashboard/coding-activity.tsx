@@ -33,7 +33,7 @@ export default function CodingActivity({ days }: { days: WakatimeDay[] }) {
           {ticks.map((tick) => (
             <span
               key={tick}
-              className="absolute right-0 -translate-y-1/2 text-[10px] leading-none text-ink-4 tabular-nums"
+              className="absolute right-0 -translate-y-1/2 text-[12px] leading-none text-ink-4 tabular-nums"
               style={{ top: `${((max - tick) / max) * 100}%` }}
             >
               {tick}h
@@ -65,14 +65,14 @@ export default function CodingActivity({ days }: { days: WakatimeDay[] }) {
                       className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-line-strong bg-page px-2.5 py-1.5 shadow-sm"
                       style={{ left: '50%', bottom: `calc(${height}% + 8px)` }}
                     >
-                      <p className="text-[11px] text-ink-3">
+                      <p className="text-[13px] text-ink-3">
                         {parseDay(day.date).toLocaleDateString([], {
                           weekday: 'short',
                           month: 'short',
                           day: 'numeric',
                         })}
                       </p>
-                      <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+                      <p className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
                         <span className="block h-2 w-2 rounded-full" style={{ backgroundColor: ACCENT }} />
                         {day.total_seconds > 0 ? day.text : 'No time tracked'}
                       </p>
@@ -102,7 +102,7 @@ export default function CodingActivity({ days }: { days: WakatimeDay[] }) {
           {days.map((day, i) => (
             <span
               key={day.date}
-              className={`flex-1 text-center text-[11px] ${i === lastIndex ? 'font-semibold text-ink' : 'text-ink-3'}`}
+              className={`flex-1 text-center text-[13px] ${i === lastIndex ? 'font-semibold text-ink' : 'text-ink-3'}`}
             >
               {i === lastIndex
                 ? 'Today'

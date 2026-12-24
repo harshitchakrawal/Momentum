@@ -61,14 +61,14 @@ export default function DashboardLayout({
   return (
     <UserContext.Provider value={user}>
       <div
-        className="min-h-screen bg-page flex"
-        style={{ fontFamily: 'var(--font-manrope), var(--font-sans)' }}
+        className="min-h-screen bg-page flex md:pl-76"
+        style={{ fontFamily: 'var(--font-inter), var(--font-sans)' }}
       >
         <DashboardSidebar user={user} />
         {fullBleed ? (
           <main className="flex min-w-0 flex-1 flex-col">{children}</main>
         ) : (
-          <main className="flex min-w-0 flex-1 flex-col items-center px-6 py-12 md:px-10">
+          <main className="flex min-w-0 flex-1 flex-col items-center px-6 py-12 md:px-8">
             <div className="w-full max-w-384">{children}</div>
           </main>
         )}

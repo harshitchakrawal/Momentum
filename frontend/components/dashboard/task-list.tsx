@@ -155,7 +155,7 @@ export default function TaskList() {
                 type="button"
                 onClick={() => setFilter(value)}
                 aria-pressed={filter === value}
-                className={`relative px-0.5 pb-2 text-[15px] ${
+                className={`relative px-0.5 pb-2 text-[14px] ${
                   filter === value ? 'text-ink' : 'text-ink-3'
                 }`}
               >
@@ -176,7 +176,7 @@ export default function TaskList() {
                 type="button"
                 onClick={() => setSortOpen((open) => !open)}
                 aria-expanded={sortOpen}
-                className="flex items-center gap-1.5 text-[15px] text-ink-3 transition-colors hover:text-ink"
+                className="flex items-center gap-1.5 text-[14px] text-ink-3 transition-colors hover:text-ink"
               >
                 Sort:{' '}
                 <span className="text-ink-2">
@@ -211,11 +211,11 @@ export default function TaskList() {
       )}
 
       {isLoading ? null : error ? (
-        <p className="rounded-lg border border-dashed border-danger-line px-4 py-10 text-center text-[15px] text-danger">
+        <p className="rounded-lg border border-dashed border-danger-line px-4 py-10 text-center text-[14px] text-danger">
           Could not load your tasks. Refresh to try again.
         </p>
       ) : visible.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-[15px] text-ink-3">
+        <p className="rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-[14px] text-ink-3">
           {tasks.length === 0
             ? 'Nothing here yet. Add the first thing you want to ship.'
             : filter === 'done'
@@ -296,7 +296,7 @@ export default function TaskList() {
               <div className="flex shrink-0 items-center gap-3 self-center">
                 {task.due && (
                   <span
-                    className="flex items-center gap-1.5 text-[15px] whitespace-nowrap"
+                    className="flex items-center gap-1.5 text-[14px] whitespace-nowrap"
                     style={{
                       color:
                         !task.done && isOverdue(task.due)

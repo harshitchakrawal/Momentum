@@ -76,3 +76,9 @@ export function groupByDay(events: CalendarEvent[], today: Date): DayGroup[] {
 
   return [...groups.values()].sort((a, b) => a.date.getTime() - b.date.getTime())
 }
+
+export const EVENTS_SWR_OPTIONS = {
+  revalidateOnFocus: true,
+  dedupingInterval: 5_000,
+  refreshInterval: 120_000,
+}

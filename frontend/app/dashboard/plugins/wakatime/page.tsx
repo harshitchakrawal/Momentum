@@ -62,8 +62,8 @@ export default function WakatimePluginPage() {
 
       {!connected ? (
         <div className="rounded-lg border border-line bg-surface p-10 text-center">
-          <p className="text-[15px] text-ink">Nothing to report yet</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[16px] text-ink">Nothing to report yet</p>
+          <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-3">
             Connect WakaTime above to see how long you spend coding and where
             that time goes.
           </p>
@@ -81,8 +81,8 @@ export default function WakatimePluginPage() {
         </>
       ) : !hasTime ? (
         <div className="rounded-lg border border-line bg-surface p-10 text-center">
-          <p className="text-[15px] text-ink">No time tracked yet</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[16px] text-ink">No time tracked yet</p>
+          <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-3">
             Your account is connected, but nothing was recorded in the last 7
             days. Once your editor plugin reports activity it will show up here.
           </p>
@@ -112,7 +112,7 @@ export default function WakatimePluginPage() {
 
           <section className="mt-4 rounded-lg border border-line bg-surface p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-ink">
+              <h2 className="text-[16px] font-semibold text-ink">
                 Where the time went
               </h2>
               <p className="text-[12px] text-ink-3">Last 7 days</p>

@@ -73,8 +73,8 @@ export default function TodayFocus() {
   return (
     <section className="flex h-full flex-col rounded-lg border border-line bg-surface p-5">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-ink">Today&apos;s focus</h2>
-        <Link href="/dashboard/tasks" className="text-[12px] text-ink-3 transition-colors hover:text-ink">
+        <h2 className="text-[18px] font-semibold text-ink">Today&apos;s focus</h2>
+        <Link href="/dashboard/tasks" className="text-[14px] text-ink-3 transition-colors hover:text-ink">
           All tasks
         </Link>
       </div>
@@ -83,7 +83,7 @@ export default function TodayFocus() {
         {isLoading ? (
           <ListSkeleton rows={3} />
         ) : shown.length === 0 ? (
-          <p className="text-[13px] text-ink-3">
+          <p className="text-[16px] text-ink-3">
             Nothing due today. Add something below to plan your day.
           </p>
         ) : (
@@ -104,14 +104,14 @@ export default function TodayFocus() {
                     }`}
                   />
                   <span
-                    className={`min-w-0 flex-1 truncate text-[14px] ${
+                    className={`min-w-0 flex-1 truncate text-[16px] ${
                       task.done ? 'text-ink-4 line-through' : 'text-ink'
                     }`}
                   >
                     {task.title}
                   </span>
                   {!task.done && task.due < today && (
-                    <span className="shrink-0 text-[11px]" style={{ color: 'var(--prio-high)' }}>
+                    <span className="shrink-0 text-[14px]" style={{ color: 'var(--prio-high)' }}>
                       Overdue
                     </span>
                   )}
@@ -128,7 +128,7 @@ export default function TodayFocus() {
         {hidden > 0 && (
           <Link
             href="/dashboard/tasks"
-            className="mt-2 inline-block text-[12px] text-ink-3 transition-colors hover:text-ink"
+            className="mt-2 inline-block text-[14px] text-ink-3 transition-colors hover:text-ink"
           >
             +{hidden} more
           </Link>
@@ -143,7 +143,7 @@ export default function TodayFocus() {
           placeholder="Add a task for today"
           aria-label="New task for today"
           disabled={adding}
-          className="min-w-0 flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-4 focus:outline-none disabled:opacity-50"
+          className="min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-4 focus:outline-none disabled:opacity-50"
         />
       </form>
     </section>

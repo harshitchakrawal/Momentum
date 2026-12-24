@@ -67,7 +67,7 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[15px] transition-colors ${
+      className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[14px] transition-colors ${
         active
           ? 'border-line-strong bg-ink/6 text-ink'
           : 'border-line text-ink-3 hover:border-line-strong hover:text-ink'
@@ -205,7 +205,7 @@ export default function TaskComposer({
           placeholder="Description"
           aria-label="Description"
           rows={2}
-          className="mt-1 w-full resize-none bg-transparent px-1 text-[15px] text-ink-2 outline-none placeholder:text-ink-4"
+          className="mt-1 w-full resize-none bg-transparent px-1 text-[14px] text-ink-2 outline-none placeholder:text-ink-4"
         />
       )}
 
@@ -301,7 +301,7 @@ export default function TaskComposer({
                     setDraft((d) => ({ ...d, due: e.target.value }))
                   }
                   aria-label="Due date"
-                  className="w-full rounded-md border border-line-strong bg-surface px-2.5 py-2 text-[15px] text-ink outline-none"
+                  className="w-full rounded-md border border-line-strong bg-surface px-2.5 py-2 text-[14px] text-ink outline-none"
                 />
                 {draft.due && (
                   <button
@@ -310,7 +310,7 @@ export default function TaskComposer({
                       setDraft((d) => ({ ...d, due: '' }))
                       setMenu(null)
                     }}
-                    className="mt-1.5 w-full rounded-md px-2.5 py-1.5 text-left text-[15px] text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink"
+                    className="mt-1.5 w-full rounded-md px-2.5 py-1.5 text-left text-[14px] text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink"
                   >
                     Clear date
                   </button>
@@ -362,14 +362,14 @@ export default function TaskComposer({
         <button
           type="button"
           onClick={close}
-          className="rounded-md px-3.5 py-2 text-[15px] font-medium text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink"
+          className="rounded-md px-3.5 py-2 text-[14px] font-medium text-ink-3 transition-colors hover:bg-ink/6 hover:text-ink"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={draft.title.trim() === ''}
-          className="rounded-md bg-invert px-3.5 py-2 text-[15px] font-semibold text-invert-ink transition-colors hover:bg-invert/90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md bg-invert px-3.5 py-2 text-[14px] font-semibold text-invert-ink transition-colors hover:bg-invert/90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Add task
         </button>

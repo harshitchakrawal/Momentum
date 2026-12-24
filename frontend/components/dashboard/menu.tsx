@@ -67,7 +67,7 @@ export function MenuItem({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[15px] text-ink-2 transition-colors hover:bg-ink/6 hover:text-ink"
+      className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[14px] text-ink-2 transition-colors hover:bg-ink/6 hover:text-ink"
     >
       {icon && <span className="shrink-0 text-ink-3">{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{children}</span>

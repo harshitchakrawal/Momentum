@@ -41,7 +41,7 @@ export default function PluginHeader({
     <div className="mb-8">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1 text-[13px] text-ink-3 transition-colors hover:text-ink"
+        className="inline-flex items-center gap-1 text-[14px] text-ink-3 transition-colors hover:text-ink"
       >
         <ChevronLeftIcon className="h-4 w-4" />
         Dashboard
@@ -68,7 +68,7 @@ export default function PluginHeader({
             type="button"
             onClick={handleDisconnect}
             disabled={disconnecting}
-            className="shrink-0 rounded-md border border-line-strong px-4 py-2 text-[13px] font-medium text-ink-2 transition-colors hover:border-danger-line hover:text-danger disabled:opacity-50"
+            className="shrink-0 rounded-md border border-line-strong px-4 py-2 text-[14px] font-medium text-ink-2 transition-colors hover:border-danger-line hover:text-danger disabled:opacity-50"
           >
             {disconnecting ? 'Disconnecting…' : 'Disconnect'}
           </button>
@@ -76,7 +76,7 @@ export default function PluginHeader({
           <button
             type="button"
             onClick={() => startOAuthConnect(connectHref)}
-            className="shrink-0 rounded-md bg-invert px-4 py-2 text-[13px] font-semibold text-invert-ink transition-colors hover:bg-invert/90"
+            className="shrink-0 rounded-md bg-invert px-4 py-2 text-[14px] font-semibold text-invert-ink transition-colors hover:bg-invert/90"
           >
             Connect {name}
           </button>

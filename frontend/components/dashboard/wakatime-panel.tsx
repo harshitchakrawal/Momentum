@@ -54,7 +54,7 @@ export function Ranked({
       </h3>
 
       {top.length === 0 ? (
-        <p className="mt-4 text-[13px] text-ink-3">{empty}</p>
+        <p className="mt-4 text-[14px] text-ink-3">{empty}</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {top.map((row) => (
@@ -63,7 +63,7 @@ export function Ranked({
               title={`${row.name} — ${row.text} (${row.percent.toFixed(1)}%)`}
               className="flex items-center gap-3"
             >
-              <span className="w-24 shrink-0 truncate text-[13px] text-ink-2">
+              <span className="w-24 shrink-0 truncate text-[14px] text-ink-2">
                 {row.name}
               </span>
 
@@ -98,12 +98,12 @@ export default function WakatimePanel({ stats }: { stats: WakatimeStats }) {
   return (
     <section className="rounded-lg border border-line bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-ink">Coding time</h2>
+        <h2 className="text-[16px] font-semibold text-ink">Coding time</h2>
         <p className="text-[12px] text-ink-3">Last 7 days · WakaTime</p>
       </div>
 
       {!hasTime ? (
-        <p className="mt-5 text-[13px] text-ink-3">
+        <p className="mt-5 text-[14px] text-ink-3">
           No time tracked in the last 7 days. Once your editor plugin reports
           activity it will show up here.
         </p>

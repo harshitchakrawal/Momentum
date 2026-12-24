@@ -82,9 +82,9 @@ export default function ContributionHeatmap({
   return (
     <section className="rounded-lg border border-line bg-surface p-5">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-ink">Contribution activity</h2>
+        <h2 className="text-[18px] font-semibold text-ink">Contribution activity</h2>
         {/* Hover read-out, anchored here so it can never clip at the grid edge. */}
-        <p className="text-[12px] text-ink-3">
+        <p className="text-[14px] text-ink-3">
           {hovered
             ? describe(hovered)
             : `${total.toLocaleString()} contribution${total === 1 ? '' : 's'} in the last year`}
@@ -155,7 +155,7 @@ export default function ContributionHeatmap({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] text-ink-4">
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-[12px] text-ink-4">
         <span>Less</span>
         {HEATMAP_SCALE.map((color) => (
           <span

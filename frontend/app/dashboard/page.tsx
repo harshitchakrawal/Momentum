@@ -153,8 +153,8 @@ export default function Dashboard() {
           <ConnectAlert />
         </Suspense>
         <div className="rounded-lg border border-line bg-surface p-10 text-center">
-          <p className="text-[15px] text-ink">Connect GitHub to get started</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[18px] text-ink">Connect GitHub to get started</p>
+          <p className="mx-auto mt-2 max-w-sm text-[16px] text-ink-3">
             Momentum reads your repositories and commit history to build your
             activity timeline. Nothing is written back.
           </p>
@@ -177,8 +177,8 @@ export default function Dashboard() {
       <>
         <Greeting username={user?.username} email={user?.email} />
         <div className="rounded-lg border border-line bg-surface p-10 text-center">
-          <p className="text-[15px] text-ink">GitHub isn&apos;t responding</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[18px] text-ink">GitHub isn&apos;t responding</p>
+          <p className="mx-auto mt-2 max-w-sm text-[16px] text-ink-3">
             Your account is still connected — GitHub just didn&apos;t answer in
             time. This usually clears up on its own.
           </p>
@@ -197,7 +197,7 @@ export default function Dashboard() {
   const connectWakatime = () => startOAuthConnect(`${API_BASE_URL}/api/wakatime/connect/`)
 
   return (
-    <>
+    <div className="@container">
       <Greeting
         username={user?.username}
         email={user?.email}
@@ -208,7 +208,7 @@ export default function Dashboard() {
         <ConnectAlert />
       </Suspense>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 @xl:grid-cols-2 @min-[54rem]:grid-cols-4">
         {!wakatimeConnected ? (
           <KpiCard
             icon={<Code className="h-4 w-4" aria-hidden="true" />}
@@ -246,7 +246,7 @@ export default function Dashboard() {
           value={
             <>
               {doneToday}
-              <span className="text-[15px] font-normal text-ink-3"> / {dueToday.length}</span>
+              <span className="text-[18px] font-normal text-ink-3"> / {dueToday.length}</span>
             </>
           }
           footer={
@@ -285,7 +285,7 @@ export default function Dashboard() {
               value={
                 <>
                   {metrics.current}
-                  <span className="text-[15px] font-normal text-ink-3">
+                  <span className="text-[18px] font-normal text-ink-3">
                     {' '}
                     {metrics.current === 1 ? 'day' : 'days'}
                   </span>
@@ -305,25 +305,25 @@ export default function Dashboard() {
         )}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-12">
-        <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-7 xl:col-span-5">
+      <div className="mt-4 grid gap-4 @3xl:grid-cols-12">
+        <section className="rounded-lg border border-line bg-surface p-5 @3xl:col-span-7 @min-[67.5rem]:col-span-5">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+            <h2 className="flex items-center gap-2 text-[18px] font-semibold text-ink">
               <Code className="h-4 w-4 text-ink-3" aria-hidden="true" />
               Coding activity
             </h2>
-            <p className="text-[12px] text-ink-3">Last 7 days · WakaTime</p>
+            <p className="text-[14px] text-ink-3">Last 7 days · WakaTime</p>
           </div>
 
           {!wakatimeConnected ? (
             <div className="py-6">
-              <p className="max-w-sm text-[13px] text-ink-3">
+              <p className="max-w-sm text-[16px] text-ink-3">
                 Connect WakaTime to see how long you code each day.
               </p>
               <button
                 type="button"
                 onClick={connectWakatime}
-                className="mt-4 rounded-md border border-line-strong px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-ink/4"
+                className="mt-4 rounded-md border border-line-strong px-4 py-2 text-[16px] font-medium text-ink transition-colors hover:bg-ink/4"
               >
                 Connect WakaTime
               </button>
@@ -331,7 +331,7 @@ export default function Dashboard() {
           ) : summariesLoading ? (
             <PanelSkeleton rows={5} />
           ) : summariesError ? (
-            <p className="py-6 text-[13px] text-ink-3">
+            <p className="py-6 text-[16px] text-ink-3">
               Daily coding time needs one more WakaTime permission. Disconnect
               WakaTime and connect it again to allow it.
             </p>
@@ -340,31 +340,31 @@ export default function Dashboard() {
           )}
         </section>
 
-        <div className="lg:col-span-5 xl:col-span-4">
+        <div className="@3xl:col-span-5 @min-[67.5rem]:col-span-4">
           <TodayFocus />
         </div>
 
-        <div className="lg:col-span-12 xl:col-span-3 xl:row-span-2">
+        <div className="@3xl:col-span-12 @min-[67.5rem]:col-span-3 @min-[67.5rem]:row-span-2">
           <CalendarCard connected={user?.google_calendar_connected ?? false} />
         </div>
 
-        <div className="min-w-0 lg:col-span-12 xl:col-span-9">
+        <div className="min-w-0 @3xl:col-span-12 @min-[67.5rem]:col-span-9">
           {loading ? <HeatmapSkeleton /> : <ContributionHeatmap byDay={metrics.byDay} total={metrics.total} />}
         </div>
       </div>
 
       <section className="mt-4 rounded-lg border border-line bg-surface p-5">
-        <h2 className="text-[15px] font-semibold text-ink">Active repositories</h2>
-        <p className="mt-1 text-[12px] text-ink-3">Most recently updated</p>
+        <h2 className="text-[18px] font-semibold text-ink">Active repositories</h2>
+        <p className="mt-1 text-[14px] text-ink-3">Most recently updated</p>
 
         {loading ? (
           <div className="mt-4">
             <RepoGridSkeleton count={REPO_PREVIEW} />
           </div>
         ) : recentRepos.length === 0 ? (
-          <p className="mt-5 text-[13px] text-ink-3">No repos found.</p>
+          <p className="mt-5 text-[16px] text-ink-3">No repos found.</p>
         ) : (
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid gap-2 @xl:grid-cols-2 @4xl:grid-cols-3">
             {recentRepos.map((repo) => (
               <a
                 key={repo.id}
@@ -374,16 +374,16 @@ export default function Dashboard() {
                 className="rounded-md border border-line p-3 transition-colors hover:bg-ink/4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[13px] font-medium text-ink">
+                  <span className="truncate text-[16px] font-medium text-ink">
                     {repo.name}
                   </span>
                   {repo.private && (
-                    <span className="shrink-0 rounded border border-line-strong px-1.5 py-0.5 text-[10px] text-ink-3">
+                    <span className="shrink-0 rounded border border-line-strong px-1.5 py-0.5 text-[12px] text-ink-3">
                       Private
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-[11px] text-ink-3">
+                <p className="mt-1.5 text-[14px] text-ink-3">
                   {repo.language ?? 'Unknown'} ·{' '}
                   {new Date(repo.updated_at).toLocaleDateString(undefined, {
                     month: 'short',
@@ -395,7 +395,7 @@ export default function Dashboard() {
           </div>
         )}
       </section>
-    </>
+    </div>
   )
 }
 
@@ -418,7 +418,7 @@ function ConnectAlert() {
 
   return (
     <div className="mb-4 rounded-lg border border-danger-line bg-danger-bg px-4 py-3">
-      <p className="text-[13px] text-danger">{message}</p>
+      <p className="text-[16px] text-danger">{message}</p>
     </div>
   )
 }
@@ -439,7 +439,7 @@ function Greeting({
           Hey, {username} 👋
         </h1>
         {streak > 0 && (
-          <span className="rounded-full border border-line-strong px-2.5 py-1 text-[12px] text-ink-2">
+          <span className="rounded-full border border-line-strong px-2.5 py-1 text-[14px] text-ink-2">
             🔥 {streak} day{streak === 1 ? '' : 's'} in a row
           </span>
         )}

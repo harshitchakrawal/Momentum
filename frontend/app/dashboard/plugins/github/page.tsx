@@ -114,8 +114,8 @@ export default function GithubPluginPage() {
 
       {!connected ? (
         <div className="rounded-lg border border-line bg-surface p-10 text-center">
-          <p className="text-[15px] text-ink">Nothing to report yet</p>
-          <p className="mx-auto mt-2 max-w-sm text-[13px] text-ink-3">
+          <p className="text-[16px] text-ink">Nothing to report yet</p>
+          <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-3">
             Connect GitHub above and your repositories, commits and streaks will
             appear here.
           </p>
@@ -168,7 +168,7 @@ export default function GithubPluginPage() {
 
           <section className="mt-4 rounded-lg border border-line bg-surface p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-ink">
+              <h2 className="text-[16px] font-semibold text-ink">
                 All repositories
               </h2>
               <p className="text-[12px] text-ink-3">
@@ -181,7 +181,7 @@ export default function GithubPluginPage() {
                 <ListSkeleton rows={4} />
               </div>
             ) : sortedRepos.length === 0 ? (
-              <p className="mt-5 text-[13px] text-ink-3">No repos found.</p>
+              <p className="mt-5 text-[14px] text-ink-3">No repos found.</p>
             ) : (
               <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {sortedRepos.map((repo) => (
@@ -193,7 +193,7 @@ export default function GithubPluginPage() {
                     className="rounded-md border border-line p-3 transition-colors hover:bg-ink/4"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[13px] font-medium text-ink">
+                      <span className="truncate text-[14px] font-medium text-ink">
                         {repo.name}
                       </span>
                       {repo.private && (
@@ -202,7 +202,7 @@ export default function GithubPluginPage() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-1.5 text-[11px] text-ink-3">
+                    <p className="mt-1.5 text-[12px] text-ink-3">
                       {repo.language ?? 'Unknown'} ·{' '}
                       {new Date(repo.updated_at).toLocaleDateString(undefined, {
                         month: 'short',
@@ -218,7 +218,7 @@ export default function GithubPluginPage() {
 
           <section className="mt-4 rounded-lg border border-line bg-surface p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-ink">
+              <h2 className="text-[16px] font-semibold text-ink">
                 Commit history
               </h2>
               <p className="text-[12px] text-ink-3">
@@ -231,7 +231,7 @@ export default function GithubPluginPage() {
                 <ListSkeleton rows={6} />
               </div>
             ) : sortedCommits.length === 0 ? (
-              <p className="mt-5 text-[13px] text-ink-3">No commits found.</p>
+              <p className="mt-5 text-[14px] text-ink-3">No commits found.</p>
             ) : (
               <>
                 <ul className="mt-4 flex flex-col divide-y divide-line">
@@ -243,10 +243,10 @@ export default function GithubPluginPage() {
                         rel="noreferrer"
                         className="-mx-2 block rounded px-2 py-2.5 transition-colors hover:bg-ink/4"
                       >
-                        <p className="truncate text-[13px] text-ink-2">
+                        <p className="truncate text-[14px] text-ink-2">
                           {commit.message.split('\n')[0]}
                         </p>
-                        <p className="mt-1 text-[11px] text-ink-3">
+                        <p className="mt-1 text-[12px] text-ink-3">
                           {commit.author_name} ·{' '}
                           {new Date(commit.author_date).toLocaleDateString(
                             undefined,
@@ -262,7 +262,7 @@ export default function GithubPluginPage() {
                   <button
                     type="button"
                     onClick={() => setVisible((n) => n + COMMIT_PAGE)}
-                    className="mt-4 w-full rounded-md border border-line py-2 text-[13px] text-ink-3 transition-colors hover:bg-ink/4 hover:text-ink"
+                    className="mt-4 w-full rounded-md border border-line py-2 text-[14px] text-ink-3 transition-colors hover:bg-ink/4 hover:text-ink"
                   >
                     Show {Math.min(COMMIT_PAGE, sortedCommits.length - visible)}{' '}
                     more

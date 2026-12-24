@@ -12,18 +12,18 @@ export default function LanguageBreakdown({ repos }: { repos: RepoLike[] }) {
 
   return (
     <section className="rounded-lg border border-line bg-surface p-5">
-      <h2 className="text-[15px] font-semibold text-ink">Languages</h2>
+      <h2 className="text-[16px] font-semibold text-ink">Languages</h2>
       <p className="mt-1 text-[12px] text-ink-3">Repositories per language</p>
 
       {rows.length === 0 ? (
-        <p className="mt-5 text-[13px] text-ink-3">
+        <p className="mt-5 text-[14px] text-ink-3">
           No languages detected yet.
         </p>
       ) : (
         <ul className="mt-5 flex flex-col gap-3">
           {rows.map((row) => (
             <li key={row.name} className="flex items-center gap-3">
-              <span className="w-24 shrink-0 truncate text-[13px] text-ink-2">
+              <span className="w-24 shrink-0 truncate text-[14px] text-ink-2">
                 {row.name}
               </span>
 

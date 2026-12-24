@@ -41,7 +41,7 @@ export default function StatTile({
       <p className="mt-2 flex items-baseline gap-1.5 text-[26px] font-semibold leading-none text-ink">
         {formatValue(value)}
         {unit && (
-          <span className="text-[13px] font-normal text-ink-3">{unit}</span>
+          <span className="text-[14px] font-normal text-ink-3">{unit}</span>
         )}
       </p>
 

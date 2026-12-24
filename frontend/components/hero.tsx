@@ -75,7 +75,7 @@ export default function Hero() {
             </motion.div>
 
             <motion.p {...rise(4)} className="mt-10 text-[13px] text-ink-2">
-              Works with GitHub · WakaTime · Google Calendar
+              Connects with the dev tools you already use
             </motion.p>
           </div>
         </div>
