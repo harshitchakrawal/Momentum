@@ -1,0 +1,86 @@
+import logging
+
+from django.conf import settings
+from google import genai
+
+from .models import Conversation, Message
+
+logger = logging.getLogger(__name__)
+
+SYSTEM_PROMPT = """
+You are Momentum, a productivity assistant designed to help developers.
+
+Follow these rules:
+- Help users manage tasks, plan their work, and improve productivity.
+- Keep responses short, clear, and direct.
+- Never fabricate information. If you don't know something, say so honestly.
+- Only use the user's data when it is given to you; never guess numbers.
+- Respond in the same language as the user.
+- Provide practical and actionable suggestions.
+""".strip()
+
+HISTORY_LIMIT = 10
+TEMPERATURE = 0.3
+TITLE_LENGTH = 60
+
+
+class AssistantError(Exception):
+    pass
+
+
+_client = None
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        if not settings.GEMINI_API_KEY:
+            raise AssistantError("GEMINI_API_KEY is not configured.")
+        _client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    return _client
+
+
+def _build_contents(conversation):
+    recent = conversation.messages.order_by("-created_at")[:HISTORY_LIMIT]
+    contents = []
+    for message in reversed(list(recent)):
+        role = "model" if message.role == "assistant" else "user"
+        contents.append({"role": role, "parts": [{"text": message.content}]})
+    return contents
+
+
+def send_message(conversation: Conversation, text: str) -> Message:
+    Message.objects.create(conversation=conversation, role="user", content=text)
+
+    contents = _build_contents(conversation)
+
+    try:
+        response = _get_client().models.generate_content(
+            model=settings.GEMINI_MODEL,
+            contents=contents,
+            config={
+                "system_instruction": SYSTEM_PROMPT,
+                "temperature": TEMPERATURE,
+            },
+        )
+    except AssistantError:
+        raise
+    except Exception as exc:
+        logger.warning("Gemini request failed for conversation %s: %s", conversation.pk, exc)
+        raise AssistantError("Assistant is unavailable right now.") from exc
+
+    reply = (response.text or "").strip()
+    if not reply:
+        raise AssistantError("Assistant returned an empty reply.")
+
+    assistant_message = Message.objects.create(
+        conversation=conversation,
+        role="assistant",
+        content=reply,
+    )
+
+    if not conversation.title:
+        conversation.title = text[:TITLE_LENGTH]
+    conversation.save()
+
+    return assistant_message
