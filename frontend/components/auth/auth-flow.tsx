@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { isAxiosError } from 'axios'
 import { api, API_BASE_URL } from '@/lib/api'
 import {
@@ -51,6 +51,29 @@ function Logo() {
       priority
       className="w-12 h-12 rounded-full border border-line-strong object-cover mb-6"
     />
+  )
+}
+
+const LOGIN_ERRORS: Record<string, string> = {
+  github_failed:
+    'Could not sign in with GitHub. Try again, or continue with email.',
+  github_cancelled:
+    'GitHub sign-in was not completed. Try again, or continue with email.',
+}
+
+function LoginAlert() {
+  const error = useSearchParams().get('error')
+  const message = error ? LOGIN_ERRORS[error] : null
+
+  if (!message) return null
+
+  return (
+    <p
+      role="alert"
+      className="mb-4 w-full rounded-md border border-danger-line bg-danger-bg px-4 py-3 text-sm text-danger"
+    >
+      {message}
+    </p>
   )
 }
 
@@ -205,6 +228,10 @@ export default function AuthFlow({ mode }: { mode: AuthMode }) {
           <p className="text-ink-3 text-sm mt-2 mb-8 text-center">
             {copy.subtitle}
           </p>
+
+          <Suspense fallback={null}>
+            <LoginAlert />
+          </Suspense>
 
           <form onSubmit={handleSendOtp} className="w-full flex flex-col gap-3">
             <input

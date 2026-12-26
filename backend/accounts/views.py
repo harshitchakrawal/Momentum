@@ -29,6 +29,7 @@ from .services import (
 redis_client = redis.from_url(settings.REDIS_URL)
 
 FRONTEND_DASHBOARD = "http://localhost:3000/dashboard"
+FRONTEND_LOGIN = "http://localhost:3000/login"
 
 
 def set_auth_cookies(response, access, refresh=None):
@@ -94,12 +95,12 @@ class GithubCallbackView(APIView):
 
         code = request.GET.get('code')
         if not code:
-            return Response({"error": "Missing authorization code"}, status=400)
+            return redirect(f"{FRONTEND_LOGIN}?error=github_cancelled")
 
         try:
             user = github_oauth_authenticate(code)
-        except GithubOAuthError as e:
-            return Response({"error": str(e)}, status=400)
+        except GithubOAuthError:
+            return redirect(f"{FRONTEND_LOGIN}?error=github_failed")
 
         sync_github_for_user.delay(user.id)
 

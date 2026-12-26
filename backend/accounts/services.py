@@ -2,6 +2,8 @@ import logging
 
 import requests
 from django.conf import settings
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from django.contrib.auth import authenticate
@@ -14,7 +16,8 @@ redis_client = redis.from_url(settings.REDIS_URL)
 
 logger = logging.getLogger(__name__)
 
-EXTERNAL_TIMEOUT = 10
+GITHUB_TIMEOUT = (3, 10)
+GITHUB_CONNECT_RETRIES = 3
 
 
 class AuthenticationError(Exception):
@@ -56,9 +59,22 @@ def refresh_access_token(refresh_token):
     except (InvalidToken, TokenError):
         raise AuthenticationError("Refresh token expired, please login again")
 
+def _github_request(method, url, **kwargs):
+    retry = Retry(
+        total=GITHUB_CONNECT_RETRIES,
+        connect=GITHUB_CONNECT_RETRIES,
+        read=False,
+        backoff_factor=0.3,
+    )
+    with requests.Session() as session:
+        session.mount("https://", HTTPAdapter(max_retries=retry))
+        return session.request(method, url, timeout=GITHUB_TIMEOUT, **kwargs)
+
+
 def _fetch_github_access_token(code):
     try:
-        token_response = requests.post(
+        token_response = _github_request(
+            "POST",
             "https://github.com/login/oauth/access_token",
             headers={"Accept": "application/json"},
             data={
@@ -66,7 +82,6 @@ def _fetch_github_access_token(code):
                 "client_secret": settings.GITHUB_CLIENT_SECRET,
                 "code": code,
             },
-            timeout=EXTERNAL_TIMEOUT,
         )
         token_response.raise_for_status()
     except requests.exceptions.RequestException as e:
@@ -81,10 +96,10 @@ def _fetch_github_access_token(code):
 
 def _fetch_github_profile(access_token):
     try:
-        profile_response = requests.get(
+        profile_response = _github_request(
+            "GET",
             "https://api.github.com/user",
             headers={"Authorization": f"Bearer {access_token}"},
-            timeout=EXTERNAL_TIMEOUT,
         )
         profile_response.raise_for_status()
         return profile_response.json()
@@ -95,10 +110,10 @@ def _fetch_github_profile(access_token):
 
 def _fetch_github_primary_email(access_token):
     try:
-        email_response = requests.get(
+        email_response = _github_request(
+            "GET",
             "https://api.github.com/user/emails",
             headers={"Authorization": f"Bearer {access_token}"},
-            timeout=EXTERNAL_TIMEOUT,
         )
         email_response.raise_for_status()
         emails = email_response.json()
@@ -154,11 +169,11 @@ def revoke_github_token(access_token):
     url = f"https://api.github.com/applications/{settings.GITHUB_CLIENT_ID}/grant"
 
     try:
-        response = requests.delete(
+        response = _github_request(
+            "DELETE",
             url,
             auth = (settings.GITHUB_CLIENT_ID, settings.GITHUB_CLIENT_SECRET),
             json = {"access_token" : access_token},
-            timeout=EXTERNAL_TIMEOUT
         )
         response.raise_for_status()
     except requests.exceptions.RequestException as e:
