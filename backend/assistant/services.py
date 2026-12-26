@@ -50,9 +50,8 @@ def _build_contents(conversation):
 
 
 def send_message(conversation: Conversation, text: str) -> Message:
-    Message.objects.create(conversation=conversation, role="user", content=text)
-
     contents = _build_contents(conversation)
+    contents.append({"role": "user", "parts": [{"text": text}]})
 
     try:
         response = _get_client().models.generate_content(
@@ -73,6 +72,7 @@ def send_message(conversation: Conversation, text: str) -> Message:
     if not reply:
         raise AssistantError("Assistant returned an empty reply.")
 
+    Message.objects.create(conversation=conversation, role="user", content=text)
     assistant_message = Message.objects.create(
         conversation=conversation,
         role="assistant",
