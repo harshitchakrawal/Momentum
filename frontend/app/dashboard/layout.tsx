@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { fetcher } from '@/lib/api'
 import DashboardSidebar from '@/components/dashboard-sidebar'
+import ChatWidget from '@/components/dashboard/chat-widget'
 
 export interface DashboardUser {
   id: number
@@ -72,6 +73,7 @@ export default function DashboardLayout({
             <div className="w-full max-w-384">{children}</div>
           </main>
         )}
+        <ChatWidget />
       </div>
     </UserContext.Provider>
   )
