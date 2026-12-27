@@ -16,20 +16,21 @@ export default function Hero() {
     <MotionConfig reducedMotion="user">
       <section className="dark relative min-h-screen overflow-hidden bg-page">
         <Image
-          src="/Glossy%20Diagonal%20Wave%20Ribs.png"
+          src="/Monochrome%20Laptop%20Typing%20Overhead.png"
           alt=""
           fill
           priority
           sizes="100vw"
           className="object-cover object-center"
         />
+        <div aria-hidden="true" className="absolute inset-0 bg-black/65" />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-black/55 to-transparent"
+          className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-black/60 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_50%,rgba(0,0,0,0.5),transparent_75%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_45%,rgba(0,0,0,0.45),transparent_80%)]"
         />
 
         <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col items-center justify-center px-4 pt-24 pb-16 md:px-8">
