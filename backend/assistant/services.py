@@ -4,6 +4,7 @@ from django.conf import settings
 from google import genai
 
 from .models import Conversation, Message
+from .tools import run_tool, GET_TASKS, GET_MEETINGS
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +23,7 @@ Follow these rules:
 HISTORY_LIMIT = 10
 TEMPERATURE = 0.3
 TITLE_LENGTH = 60
+MAX_TOOL_ROUNDS = 3
 
 
 class AssistantError(Exception):
@@ -51,17 +53,35 @@ def _build_contents(conversation):
 
 def send_message(conversation: Conversation, text: str) -> Message:
     contents = _build_contents(conversation)
+
     contents.append({"role": "user", "parts": [{"text": text}]})
 
     try:
-        response = _get_client().models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=contents,
-            config={
-                "system_instruction": SYSTEM_PROMPT,
-                "temperature": TEMPERATURE,
-            },
-        )
+        for _ in range(MAX_TOOL_ROUNDS):
+            response = _get_client().models.generate_content(
+                model=settings.GEMINI_MODEL,
+                contents=contents,
+                config={
+                    "system_instruction": SYSTEM_PROMPT,
+                    "temperature": TEMPERATURE,
+                    "tools": [{"function_declarations": [GET_TASKS, GET_MEETINGS]}],
+                },
+            )
+            if not response.function_calls:
+                break
+
+            contents.append(response.candidates[0].content)
+
+            parts = []
+            for call in response.function_calls:
+                result = run_tool(call.name, call.args or {}, conversation.user)
+                parts.append({
+                    "function_response": {
+                        "name": call.name,
+                        "response": {"result": result},
+                    }
+                })
+            contents.append({"role": "user", "parts": parts})
     except AssistantError:
         raise
     except Exception as exc:
