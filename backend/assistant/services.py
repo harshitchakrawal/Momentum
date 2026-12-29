@@ -4,7 +4,7 @@ from django.conf import settings
 from google import genai
 
 from .models import Conversation, Message
-from .tools import run_tool, GET_TASKS, GET_MEETINGS
+from .tools import run_tool, GET_TASKS, GET_MEETINGS, GET_CODING_STATS, GET_COMMITS
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +16,7 @@ Follow these rules:
 - Keep responses short, clear, and direct.
 - Never fabricate information. If you don't know something, say so honestly.
 - Only use the user's data when it is given to you; never guess numbers.
-- Respond in the same language as the user.
+- Respond in the same language and script as the user. If they write Hindi in Roman letters, reply in Roman letters.
 - Provide practical and actionable suggestions.
 """.strip()
 
@@ -64,7 +64,7 @@ def send_message(conversation: Conversation, text: str) -> Message:
                 config={
                     "system_instruction": SYSTEM_PROMPT,
                     "temperature": TEMPERATURE,
-                    "tools": [{"function_declarations": [GET_TASKS, GET_MEETINGS]}],
+                    "tools": [{"function_declarations": [GET_TASKS, GET_MEETINGS, GET_CODING_STATS, GET_COMMITS]}],
                 },
             )
             if not response.function_calls:
