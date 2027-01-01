@@ -12,9 +12,12 @@ from integrations.services import (
     WakatimeApiError,
 )
 
+IST = ZoneInfo("Asia/Kolkata")
+
+
 def get_tasks(user, status="open"):
 
-    today = timezone.localdate(timezone=ZoneInfo("Asia/Kolkata"))
+    today = timezone.localdate(timezone=IST)
 
     if status == "done":
         tasks = Task.objects.filter(user=user, done=True)
@@ -31,7 +34,7 @@ def get_tasks(user, status="open"):
             "title": task.title,
             "priority": task.priority,
             "done": task.done,
-            "due": str(task.due),
+            "due": str(task.due) if task.due else None,
         })
     return result
 
@@ -73,7 +76,7 @@ def run_tool(name, args, user):
 
 
 def to_ist(value):
-    time = datetime.fromisoformat(value).astimezone(ZoneInfo("Asia/Kolkata"))
+    time = datetime.fromisoformat(value).astimezone(IST)
     return time.strftime("%Y-%m-%d %H:%M")
 
 
@@ -90,7 +93,7 @@ def get_meetings(user):
             event["start"] = to_ist(event["start"])
             event["end"] = to_ist(event["end"])
 
-    today = timezone.localdate(timezone=ZoneInfo("Asia/Kolkata"))
+    today = timezone.localdate(timezone=IST)
     return {"today": str(today), "events": events}
 
 
@@ -106,7 +109,7 @@ def get_coding_stats(user):
     for day in summaries["days"][-7:]:
         total += day["total_seconds"]
 
-    today = timezone.localdate(timezone=ZoneInfo("Asia/Kolkata"))
+    today = timezone.localdate(timezone=IST)
     return {
         "today": str(today),
         "days": summaries["days"],
@@ -133,7 +136,7 @@ def get_commits(user):
             "date": to_ist(commit.author_date.isoformat()),
         })
 
-    today = timezone.localdate(timezone=ZoneInfo("Asia/Kolkata"))
+    today = timezone.localdate(timezone=IST)
     return {"today": str(today), "commits": result}
 
 
